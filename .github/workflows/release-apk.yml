@@ -102,6 +102,13 @@ jobs:
             echo "Wrote $APP_MODULE/google-services.json"
           fi
 
+      - name: Neutralize local Gradle JDK path
+        working-directory: ${{ env.ANDROID_DIR }}
+        run: |
+          # Some repos pin org.gradle.java.home to a local Mac path in gradle.properties;
+          # CI must use its own JDK (from setup-java). Strip the line for this build only.
+          [ -f gradle.properties ] && sed -i '/^org\.gradle\.java\.home=/d' gradle.properties || true
+
       - name: Build
         working-directory: ${{ env.ANDROID_DIR }}
         env:
