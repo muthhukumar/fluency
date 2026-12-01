@@ -117,7 +117,8 @@ Change them if you distribute your build, so people do not confuse it with mine.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). Bundled third-party assets and their licenses are listed in
+[NOTICE](NOTICE).
 
 The license covers the code and the generated content database. Third-party corpora keep their own
 licences; see `tools/` before redistributing a rebuilt database.
