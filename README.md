@@ -56,8 +56,8 @@ Android app ──► local SQLite dictionary + progress database
 ## Build and install
 
 ```bash
-git clone https://github.com/YOURNAME/fluency.git
-cd fluency
+git clone https://github.com/muthhukumar/fluency-oss.git
+cd fluency-oss
 
 # Recommended: change app/build.gradle.kts
 #   applicationId = "com.muthukumar.fluency"
