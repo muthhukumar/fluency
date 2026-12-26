@@ -11,7 +11,7 @@ check:            ## Verify the toolchain (JDK, SDK, Gradle)
 	@echo "SDK: $$ANDROID_HOME $$ANDROID_SDK_ROOT"
 
 emu:              ## Boot the shared emulator if it isn't running
-	kit emu boot
+	kit android-emu
 
 install:          ## Debug build installed on the emulator (no version bump)
 	./gradlew :app:installDebug -PnoBump
