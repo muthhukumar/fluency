@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <permission
+        android:name="com.muthukumar.fluency.permission.AUGUR"
+        android:description="@string/augur_permission_description"
+        android:knownCerts="@string/augur_cert"
+        android:label="@string/augur_permission_label"
+        android:protectionLevel="signature|knownSigner"
+        tools:targetApi="31" />
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -34,6 +43,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- What Augur, the home screen, may ask and do. Nobody else gets in. -->
+        <provider
+            android:name=".augur.AugurDoor"
+            android:authorities="com.muthukumar.fluency.augur"
+            android:exported="true"
+            android:permission="com.muthukumar.fluency.permission.AUGUR" />
 
         <receiver
             android:name=".reminder.EnglishReminderReceiver"

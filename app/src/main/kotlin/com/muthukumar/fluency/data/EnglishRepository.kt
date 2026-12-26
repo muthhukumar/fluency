@@ -1,14 +1,18 @@
 package com.muthukumar.fluency.data
 
 import android.content.Context
+import com.muthukumar.fluency.augur.AugurAnswers
+import com.muthukumar.fluency.augur.AugurDoor
 import com.muthukumar.fluency.domain.Card
 import com.muthukumar.fluency.domain.DayStat
 import com.muthukumar.fluency.domain.Srs
 import com.muthukumar.fluency.domain.Stage
 import com.muthukumar.fluency.domain.Streaks
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -155,6 +159,16 @@ class EnglishRepository private constructor(private val context: Context) {
         refresh()
     }
 
+    /** Applies an answer from the Augur door on the writer thread; completes once ProgressDb has it. */
+    fun applyDoorAnswer(wordId: Int, knew: Boolean, today: Long = today(), answers: AugurAnswers = AugurAnswers()): Deferred<Unit> = scope.async {
+        val action = answers.answer(wordId, knew, progressDb.card(wordId), today)
+        action.card?.let { progressDb.putCards(listOf(it)) }
+        if (action.newWords > 0 || action.reviews > 0) {
+            progressDb.addToDay(today, newWords = action.newWords, reviews = action.reviews)
+        }
+        refresh()
+    }
+
     fun forget(wordId: Int) = scope.launch {
         progressDb.removeCard(wordId)
         refresh()
@@ -213,8 +227,18 @@ class EnglishRepository private constructor(private val context: Context) {
 
     companion object {
         @Volatile private var instance: EnglishRepository? = null
-        fun get(context: Context): EnglishRepository = instance ?: synchronized(this) {
-            instance ?: EnglishRepository(context.applicationContext).also { instance = it }
+        fun get(context: Context): EnglishRepository {
+            instance?.let { return it }
+            val app = context.applicationContext
+            var created: EnglishRepository? = null
+            val repo = synchronized(this) {
+                instance ?: EnglishRepository(app).also {
+                    instance = it
+                    created = it
+                }
+            }
+            created?.let { AugurDoor.watch(app, it) }
+            return repo
         }
     }
 }
