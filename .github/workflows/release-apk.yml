@@ -45,6 +45,15 @@ jobs:
       APP_MODULE: ${{ vars.APP_MODULE || 'app' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the release notes read the commits since the last release
+
+      - name: What changed
+        run: |
+          # One line per commit since the last release, newest first. Parcel shows them, and home says the first one.
+          LAST="$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)"
+          git log --no-merges --max-count=30 --format='- %s' "${LAST:+$LAST..}HEAD" > "$RUNNER_TEMP/news.md"
+          cat "$RUNNER_TEMP/news.md"
 
       - uses: actions/setup-java@v4
         with:
@@ -135,6 +144,7 @@ jobs:
           tag_name: ${{ steps.version.outputs.tag }}
           name: ${{ steps.version.outputs.tag }}
           target_commitish: ${{ github.sha }}
+          body_path: ${{ runner.temp }}/news.md
           generate_release_notes: true
           files: |
             ${{ steps.apk.outputs.file }}
