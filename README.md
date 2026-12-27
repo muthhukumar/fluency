@@ -3,6 +3,33 @@
 A standalone, fully offline Android app for learning and improving English. No account, no network,
 no cloud sync: the dictionary, lessons and progress all live on the phone.
 
+<table>
+  <tr>
+    <td align="center" valign="top" width="25%">
+      <img src="design/screenshots/today.webp" width="220" alt="Today screen with daily goal ring, next lesson button, week strip, review card, and word of the day">
+      <br>
+      <sub><b>Today:</b> daily goal ring, next lesson, week strip, words due for review and word of the day.</sub>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <img src="design/screenshots/practice.webp" width="220" alt="Practice screen with tiles for word quiz, grammar, speaking, listen and spell, sentence builder, and confusing words">
+      <br>
+      <sub><b>Practice:</b> pick a skill for a short round: word quiz, grammar, speaking, listening, sentence building and more.</sub>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <img src="design/screenshots/words.webp" width="220" alt="Words screen with offline search bar, filter chips, stage counts, and list of learned words">
+      <br>
+      <sub><b>Words:</b> offline search over 120,000+ words, plus your learned words, saved words, idioms and phrasal verbs.</sub>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <img src="design/screenshots/progress.webp" width="220" alt="Progress screen with streak and XP cards, weekly bar chart, and 16-week activity grid">
+      <br>
+      <sub><b>Progress:</b> streaks, total XP, words learned, weekly XP bars and a 16-week activity grid.</sub>
+    </td>
+  </tr>
+</table>
+
+<p><sub>Screenshots come from the Android emulator and show made-up data.</sub></p>
+
 > [!IMPORTANT]
 > **This is a self-hosted template, not a hosted service.**
 >
@@ -26,6 +53,33 @@ no cloud sync: the dictionary, lessons and progress all live on the phone.
   "my words" and saved words
 - **Progress** — streaks, XP, weekly and 16-week activity, vocabulary stages, accuracy by skill
 - Daily reminder (local alarm + notification), adjustable level/goal/voice, haptics
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="design/screenshots/quiz.webp" width="240" alt="Word quiz screen showing the word bug with four meaning choices and correct answer feedback">
+      <br>
+      <sub><b>Word quiz:</b> pick the meaning of a word, hear it spoken, and get instant feedback.</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="design/screenshots/grammar.webp" width="240" alt="Grammar exercise screen with a sentence choice, correct answer highlight, and short rule explanation">
+      <br>
+      <sub><b>Grammar:</b> pick the right form in a sentence and read a short explanation right away.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="design/screenshots/word.webp" width="240" alt="Word entry screen for resilient with IPA pronunciation, audio buttons, meanings, synonyms, and example sentences">
+      <br>
+      <sub><b>Word entry:</b> pronunciation, normal and slow audio, meanings, synonyms, example sentences and bookmarking.</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="design/screenshots/skills.webp" width="240" alt="Progress screen scrolled down to show the 16-week grid, vocabulary stage bar, and accuracy by skill bars">
+      <br>
+      <sub><b>Vocabulary &amp; skills:</b> how many words are at each stage and your accuracy in each skill.</sub>
+    </td>
+  </tr>
+</table>
 
 The 34 MB read-only dictionary (`app/src/main/assets/english.db`) is copied into app-private
 storage on first launch. `tools/` holds the offline database generator and its hand-written content;
