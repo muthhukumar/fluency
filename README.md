@@ -10,7 +10,7 @@ no cloud sync: the dictionary, lessons and progress all live on the phone.
 >
 > - There is **no public instance**, no sign-up, and no account you can use.
 > - I **do not provide** credentials, API keys, or access to anything of mine.
-> - I **do not publish an APK** for general use. You build the app yourself.
+> - Prebuilt APKs may be published under [Releases](https://github.com/muthhukumar/fluency/releases), signed with my key and provided as-is. You can also build the app yourself.
 > - It is provided **as-is**: no uptime, support, or update guarantee.
 >
 > Fluency is fully offline, so there is nothing to connect. Build it, install it, use it.
@@ -47,7 +47,7 @@ Android app ──► local SQLite dictionary + progress database
 
 | | Required | Notes |
 |---|---|---|
-| JDK | 17 | Bundled with Android Studio |
+| JDK | 25 | Bundled with Android Studio (JBR 25) |
 | Android Studio | Latest stable | Or the command-line SDK |
 | Android device | 8.0+ (`minSdk` 26) | `targetSdk` 36 |
 | Gradle | 9.9.1 | Wrapper included |
@@ -56,8 +56,8 @@ Android app ──► local SQLite dictionary + progress database
 ## Build and install
 
 ```bash
-git clone https://github.com/muthhukumar/fluency-oss.git
-cd fluency-oss
+git clone https://github.com/muthhukumar/fluency.git
+cd fluency
 
 # Recommended: change app/build.gradle.kts
 #   applicationId = "com.muthukumar.fluency"
@@ -87,9 +87,10 @@ or change the `applicationId`.
 Only needed if you change the bundled content:
 
 ```bash
-cd tools
-./build.sh        # see tools/README.md for the corpus downloads
+python3 -I tools/build_english_db.py <data-dir> [app/src/main/assets/english.db]
 ```
+
+The script's docstring lists the corpora it expects in `<data-dir>` (WordNet, CMUdict, Tatoeba, WordNet 3.0 via NLTK).
 
 ## Configuration
 
@@ -112,7 +113,7 @@ Change them if you distribute your build, so people do not confuse it with mine.
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | Same app ID, different signing key | Uninstall the old app or change `applicationId` |
 | No sound for "Listen & spell" | Missing TTS voice | Install an English TTS voice in system settings |
 | Speech recognition does nothing | No offline recogniser | Install one, or skip the speaking exercise |
-| Gradle sync fails | Wrong JDK selected | Android Studio → Settings → Build Tools → Gradle → Gradle JDK → 17 |
+| Gradle sync fails | Wrong JDK selected | Android Studio → Settings → Build Tools → Gradle → Gradle JDK → 25 |
 | App opens but the dictionary is empty | Corrupt first-launch copy | Clear app data and relaunch |
 
 ## License
@@ -121,18 +122,16 @@ MIT. See [LICENSE](LICENSE). Bundled third-party assets and their licenses are l
 [NOTICE](NOTICE).
 
 The license covers the code and the generated content database. Third-party corpora keep their own
-licences; see `tools/` before redistributing a rebuilt database.
-
-The license covers the code. If you publish your own build, please use a different app name and
-icon so users do not confuse it with mine.
+licences; see `tools/` before redistributing a rebuilt database. If you publish your own build,
+please use a different app name and icon so users do not confuse it with mine.
 
 ## Security
 
-This is a personal project published as a template. There is no server and no secret to protect.
+This is a personal project published as open source. There is no server and no secret to protect.
 If you find a security problem in the code, please report it privately with GitHub's
 [private vulnerability reporting](../../security/advisories/new) rather than in a public issue.
 
 ## Contributing
 
-This is a personal project published as a template. **I am not accepting pull requests or feature
+This is a personal project published as open source. **I am not accepting pull requests or feature
 requests**, and issues are not monitored. Fork it and make it your own. That is what it is for.

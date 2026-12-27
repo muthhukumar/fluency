@@ -5,7 +5,7 @@ set -euo pipefail
 
 APP_NAME="${1:-}"
 if [ -z "$APP_NAME" ]; then
-  echo "usage: $0 <app-name>   (e.g. $0 sweepr)" >&2
+  echo "usage: $0 <app-name>   (e.g. $0 myapp)" >&2
   exit 1
 fi
 
@@ -19,10 +19,8 @@ fi
 STOREFILE="${APP_NAME}-release.keystore"
 PASSWORD="${KEYSTORE_PASSWORD:-$(openssl rand -hex 12)}"
 
-JAVA_HOME="${JAVA_HOME:-/opt/homebrew/opt/openjdk@17}"
-export JAVA_HOME
-KEYTOOL="$JAVA_HOME/bin/keytool"
-[ -x "$KEYTOOL" ] || KEYTOOL="keytool"
+KEYTOOL="keytool"
+if [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/keytool" ]; then KEYTOOL="$JAVA_HOME/bin/keytool"; fi
 
 "$KEYTOOL" -genkeypair -v \
   -keystore "$STOREFILE" \

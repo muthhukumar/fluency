@@ -18,3 +18,8 @@ keystore.properties
 # Local env
 .env
 .env.*
+
+# Internal notes and local instructions
+AGENTS.md
+PROGRESS.md
+google-services.json
