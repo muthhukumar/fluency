@@ -289,6 +289,9 @@ class EnglishRepository internal constructor(
         progressDb.putRating(DayRating(q.skill.name, today, now.after(correct, q.level, q.choices)))
     }
 
+    /** Every answer and every level test, for Ascend's door. */
+    suspend fun answered(): Pair<List<ReviewLog>, List<TestResult>> = withContext(dispatcher) { progressDb.reviews() to progressDb.tests() }
+
     /** Records a level test that was answered to the end. */
     fun finishTest(level: Int, right: Int, total: Int) = scope.launch {
         progressDb.putTest(TestResult(level, right, total, clock.millis()))

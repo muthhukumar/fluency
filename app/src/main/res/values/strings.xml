@@ -5,4 +5,7 @@
     <string name="augur_permission_label">Fluency for Augur</string>
     <string name="augur_permission_description">Lets Augur show a word on your home screen and record whether you knew it.</string>
     <string name="augur_cert" translatable="false">8a3248740fa547c719142023ef6aabaeed4d4a95dbe95d482e2f2d75759e5cfc</string>
+    <string name="ascend_permission_label">Fluency for Ascend</string>
+    <string name="ascend_permission_description">Lets Ascend count your answers and level tests.</string>
+    <string name="ascend_cert" translatable="false">8cf2627b119787f7586268728d03cad3fb8c63b15769373518db987a362129c4</string>
 </resources>
