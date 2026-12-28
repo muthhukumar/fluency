@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.muthukumar.fluency.design.Sefira
@@ -58,8 +59,8 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
-import kotlin.math.floor
 import java.util.Locale
+import kotlin.math.floor
 
 @Composable
 fun ProgressScreen() {
@@ -133,7 +134,7 @@ fun ProgressScreen() {
                         }
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            LocalDate.ofEpochDay(d).dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()).take(2),
+                            LocalDate.ofEpochDay(d).dayOfWeek.getDisplayName(TextStyle.SHORT, LocalLocale.current.platformLocale).take(2),
                             style = MaterialTheme.typography.labelSmall,
                             color = if (d == p.today) MaterialTheme.colorScheme.primary else Sefira.TextMuted,
                         )

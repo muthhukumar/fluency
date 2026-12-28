@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -64,7 +65,6 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.TextStyle
-import java.util.Locale
 
 @Composable
 fun HomeScreen(nav: EnglishNav, onTab: (Tab) -> Unit) {
@@ -232,7 +232,7 @@ private fun WeekStrip(active: Set<Long>, today: Long, modifier: Modifier = Modif
             val isToday = d == today
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    LocalDate.ofEpochDay(d).dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault()),
+                    LocalDate.ofEpochDay(d).dayOfWeek.getDisplayName(TextStyle.NARROW, LocalLocale.current.platformLocale),
                     style = MaterialTheme.typography.labelMedium,
                     color = if (isToday) MaterialTheme.colorScheme.primary else Sefira.TextMuted,
                 )
