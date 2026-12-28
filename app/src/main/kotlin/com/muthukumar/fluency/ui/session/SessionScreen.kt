@@ -442,7 +442,7 @@ fun Rule(topic: Topic) {
 }
 
 @Composable
-private fun Example(text: String, right: Boolean) {
+internal fun Example(text: String, right: Boolean) {
     Row(Modifier.padding(top = 4.dp)) {
         Icon(
             if (right) Icons.Rounded.Check else Icons.Rounded.Close, if (right) "Right" else "Wrong",

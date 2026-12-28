@@ -21,7 +21,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Abc
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.CompareArrows
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.FormatQuote
@@ -34,6 +36,7 @@ import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,6 +57,7 @@ import com.muthukumar.fluency.EnglishNav
 import com.muthukumar.fluency.data.EnglishRepository
 import com.muthukumar.fluency.domain.LessonRequest
 import com.muthukumar.fluency.domain.LessonType
+import com.muthukumar.fluency.ui.components.SoftCard
 import com.muthukumar.fluency.ui.components.TopicDot
 import com.muthukumar.fluency.ui.components.appear
 import com.muthukumar.fluency.ui.components.pressable
@@ -98,6 +102,22 @@ fun PracticeScreen(nav: EnglishNav) {
             Column(Modifier.padding(start = 4.dp, top = 4.dp, bottom = 4.dp)) {
                 Text("Practice", style = MaterialTheme.typography.headlineSmall)
                 Text("New questions every round, a little harder as you get better.", style = MaterialTheme.typography.bodySmall, color = Sefira.TextDim)
+            }
+        }
+        item(span = { GridItemSpan(2) }) {
+            SoftCard(Modifier.fillMaxWidth().appear(0), tint = MaterialTheme.colorScheme.primary, onClick = nav.openRules) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconBlob(Icons.AutoMirrored.Rounded.MenuBook, MaterialTheme.colorScheme.primary, 50.dp)
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                        Text("Rules", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "All ${progress.path.levels.sumOf { it.topics.size }}, from A1 to C2, with examples",
+                            style = MaterialTheme.typography.bodySmall, color = Sefira.TextDim,
+                        )
+                    }
+                    Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = MaterialTheme.colorScheme.primary)
+                }
             }
         }
         itemsIndexed(MODES) { i, t ->

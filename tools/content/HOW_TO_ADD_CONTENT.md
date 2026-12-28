@@ -71,6 +71,8 @@ practice.
 `id | title | rule | right example | wrong example` in `path/topics.txt`. The hundreds digit of the id is the level. Take the
 next free number. **Never renumber or reuse an id:** the learner's progress is stored under it. The rule is at most two
 or three short sentences in plain English, because it is read right after a mistake. Give a new topic at least 15 questions.
+The two examples should be the same sentence with one mistake: the Rules page then shows them as one corrected sentence (up to
+four words struck out and written in). If more differs, it shows both.
 
 ### Changing or removing questions
 

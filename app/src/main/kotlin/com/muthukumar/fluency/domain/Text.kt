@@ -29,6 +29,26 @@ object TextKit {
         Regex("[A-Za-z0-9']+").findAll(text.replace('’', '\'')).map { it.value.lowercase().trim('\'') }
             .filter { it.isNotEmpty() }.toList()
 
+    /** A sentence with a mistake and its correction: [wrong] goes, [right] comes in its place. Either can be empty. */
+    data class Fix(val before: String, val wrong: String, val right: String, val after: String)
+
+    /** Corrects [bad] into [good] in one place, or null when they differ too much to read as one sentence. */
+    fun fix(bad: String, good: String): Fix? {
+        val a = tiles(bad)
+        val b = tiles(good)
+        val shorter = minOf(a.size, b.size)
+        val start = (0 until shorter).firstOrNull { a[it] != b[it] } ?: shorter
+        val end = (0 until shorter - start).firstOrNull { a[a.lastIndex - it] != b[b.lastIndex - it] } ?: (shorter - start)
+        val wrong = a.subList(start, a.size - end)
+        val right = b.subList(start, b.size - end)
+        if (wrong.size + right.size > MAX_FIX) return null
+        fun List<String>.text() = joinToString(" ")
+        return Fix(a.take(start).text(), wrong.text(), right.text(), a.takeLast(end).text())
+    }
+
+    /** Words struck out and written in, together, that a corrected sentence can carry. */
+    private const val MAX_FIX = 4
+
     /** Tiles for the sentence builder: the sentence split on spaces, punctuation kept. */
     fun tiles(sentence: String): List<String> = sentence.trim().split(Regex("\\s+"))
 

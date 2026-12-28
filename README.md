@@ -51,6 +51,7 @@ no cloud sync: the dictionary, lessons and progress all live on the phone.
   2. **Lessons** close those gaps. You try first; after a mistake you see the rule, then new questions
      on it. A gap counts as closed for good only after a right answer on a later day.
   3. **Test:** 85% on questions you have never seen opens the next level. You can open any level yourself.
+- **Rules** — all 88 rules to read, a page for each level, each with a mistake corrected. Opens from Practice.
 - **Practice** — word quiz, type the word, grammar, confusing words, idioms, phrasal verbs, listen & spell,
   dictation, similar sounds, sentence builder, speaking, and recording yourself next to the phone's voice.
   A question is not repeated while a new one is left, and rounds follow your level in that skill.
@@ -63,17 +64,22 @@ no cloud sync: the dictionary, lessons and progress all live on the phone.
 
 <table>
   <tr>
-    <td align="center" valign="top" width="33%">
-      <img src="design/screenshots/practice.webp" width="220" alt="Practice screen with tiles for word quiz, type the word, grammar, confusing words, listen and spell, dictation and more">
+    <td align="center" valign="top" width="25%">
+      <img src="design/screenshots/rules.webp" width="220" alt="Rules page for level A1, each rule with a sentence whose mistake is struck out and corrected">
+      <br>
+      <sub><b>Rules:</b> all 88 to read, each with a corrected mistake.</sub>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <img src="design/screenshots/practice.webp" width="220" alt="Practice screen with the rules on top and tiles for word quiz, type the word, grammar, confusing words, listen and spell, dictation and more">
       <br>
       <sub><b>Practice:</b> twelve kinds of short rounds.</sub>
     </td>
-    <td align="center" valign="top" width="33%">
+    <td align="center" valign="top" width="25%">
       <img src="design/screenshots/words.webp" width="220" alt="Words screen with offline search bar, filter chips, stage counts, and the words in review">
       <br>
       <sub><b>Words:</b> search, words in review, saved words, idioms and phrasal verbs.</sub>
     </td>
-    <td align="center" valign="top" width="33%">
+    <td align="center" valign="top" width="25%">
       <img src="design/screenshots/word.webp" width="220" alt="Word entry screen for resilient with pronunciation, audio buttons, meanings and synonyms">
       <br>
       <sub><b>Word entry:</b> pronunciation, normal and slow audio, meanings, synonyms and examples.</sub>

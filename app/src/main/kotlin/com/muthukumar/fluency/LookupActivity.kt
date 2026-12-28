@@ -90,7 +90,7 @@ private fun Lookup(text: String, close: () -> Unit) {
     fun back() { if (words.size > 1 || (words.isNotEmpty() && similar != null)) words.removeAt(words.lastIndex) else close() }
     BackHandler(onBack = ::back)
 
-    val nav = remember { EnglishNav(openWord = { words += it }, startLesson = {}, openSettings = {}, back = ::back) }
+    val nav = remember { EnglishNav(openWord = { words += it }, startLesson = {}, openRules = {}, openSettings = {}, back = ::back) }
     Surface(Modifier.fillMaxSize(), color = Sefira.Bg, contentColor = Sefira.Text) {
         Box(Modifier.safeDrawingPadding()) {
             val word = words.lastOrNull()

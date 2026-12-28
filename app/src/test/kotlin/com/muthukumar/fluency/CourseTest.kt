@@ -61,6 +61,15 @@ class CourseTest {
         PhraseKind.entries.forEach { assertTrue(content.phrases(it).size > 150) }
     }
 
+    @Test fun aCorrectedExampleHoldsBothSentences() {
+        fun text(vararg parts: String) = parts.filter { it.isNotEmpty() }.joinToString(" ")
+        content.topics.forEach { t ->
+            val fix = TextKit.fix(t.bad, t.good) ?: return@forEach
+            assertEquals("${t.id}", t.bad, text(fix.before, fix.wrong, fix.after))
+            assertEquals("${t.id}", t.good, text(fix.before, fix.right, fix.after))
+        }
+    }
+
     /** What the learner sees for every question of the course: the answer is there, once, and nothing gives it away. */
     @Test fun everyQuestionCanBeAnswered() {
         content.questionIds.values.flatten().mapNotNull(content::question).forEach { q ->

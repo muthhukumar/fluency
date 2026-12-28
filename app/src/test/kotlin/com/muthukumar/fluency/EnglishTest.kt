@@ -121,6 +121,16 @@ class TextKitTest {
         assertEquals(TextKit.Typed.WRONG, TextKit.typed("", "receive", emptySet()))
     }
 
+    @Test fun aMistakeIsCorrectedInOnePlace() {
+        fun fix(bad: String, good: String) = TextKit.fix(bad, good)
+        assertEquals(TextKit.Fix("She", "work", "works", "in a bank."), fix("She work in a bank.", "She works in a bank."))
+        assertEquals("a missing word", TextKit.Fix("I", "", "am", "waiting."), fix("I waiting.", "I am waiting."))
+        assertEquals("a word too many", TextKit.Fix("She can", "to", "", "swim."), fix("She can to swim.", "She can swim."))
+        assertEquals("the same word twice", TextKit.Fix("He had", "", "had", "lunch."), fix("He had lunch.", "He had had lunch."))
+        assertEquals("the first word", TextKit.Fix("", "This", "These", "shoes."), fix("This shoes.", "These shoes."))
+        assertNull("too much differs", fix("Walking in, a snake was seen.", "Walking in, I saw a snake."))
+    }
+
     @Test fun fillingWithNoWordLeavesACleanSentence() {
         assertEquals("I went to bed.", TextKit.fill("I went to ___ bed.", "—"))
         assertEquals("Honesty is rare.", TextKit.fill("___ honesty is rare.", "—"))

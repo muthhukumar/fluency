@@ -49,6 +49,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,6 +81,7 @@ import com.muthukumar.fluency.ui.screens.HomeScreen
 import com.muthukumar.fluency.ui.screens.OnboardingScreen
 import com.muthukumar.fluency.ui.screens.PracticeScreen
 import com.muthukumar.fluency.ui.screens.ProgressScreen
+import com.muthukumar.fluency.ui.screens.RulesScreen
 import com.muthukumar.fluency.ui.screens.SettingsScreen
 import com.muthukumar.fluency.ui.screens.WordDetailScreen
 import com.muthukumar.fluency.ui.screens.WordsScreen
@@ -93,8 +95,13 @@ sealed interface Screen {
     data object Tabs : Screen
     data class Session(val lesson: Lesson, val builder: LessonBuilder) : Screen
     data class Word(val id: Int) : Screen
+    data object Rules : Screen
     data object Settings : Screen
 }
+
+/** Tells two screens apart, for the animation between them and for what each one remembers. */
+private val Screen.key: String
+    get() = if (this is Screen.Session) "session-${System.identityHashCode(lesson)}" else toString()
 
 enum class Tab(val label: String) { TODAY("Today"), PRACTICE("Practice"), COVERED("Covered"), WORDS("Words"), PROGRESS("Progress") }
 
@@ -102,6 +109,7 @@ enum class Tab(val label: String) { TODAY("Today"), PRACTICE("Practice"), COVERE
 class EnglishNav(
     val openWord: (Int) -> Unit,
     val startLesson: (LessonRequest) -> Unit,
+    val openRules: () -> Unit,
     val openSettings: () -> Unit,
     val back: () -> Unit,
 )
@@ -122,6 +130,8 @@ private fun EnglishApp() {
     val openToday by DeepLink.openToday.collectAsStateWithLifecycle()
     val ttsReady by Voice.get(context).ready.collectAsStateWithLifecycle()
     val stack = remember { mutableStateListOf<Screen>(Screen.Tabs) }
+    // A screen with another one on top of it is still where it was when that one closes.
+    val places = rememberSaveableStateHolder()
     var tab by remember { mutableStateOf(Tab.TODAY) }
     var starting by remember { mutableStateOf(false) }
     var ttsWarned by remember { mutableStateOf(false) }
@@ -140,7 +150,7 @@ private fun EnglishApp() {
     }
 
     fun push(s: Screen) = stack.add(s)
-    fun pop() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
+    fun pop() { if (stack.size > 1) places.removeState(stack.removeAt(stack.lastIndex).key) }
 
     // A notification tap should return to Today, even if the app was left mid-lesson.
     LaunchedEffect(openToday, settings.onboarded, content != null) {
@@ -184,6 +194,7 @@ private fun EnglishApp() {
                     }
                 }
             },
+            openRules = { push(Screen.Rules) },
             openSettings = { push(Screen.Settings) },
             back = { pop() },
         )
@@ -215,16 +226,19 @@ private fun EnglishApp() {
                                 (slideOutHorizontally(tween(320)) { it / 3 } + fadeOut(tween(200)))
                         }
                     },
-                    contentKey = { s -> if (s is Screen.Session) "session-${System.identityHashCode(s.lesson)}" else s },
+                    contentKey = { it.key },
                     label = "nav",
                 ) { screen ->
-                    when (screen) {
-                        Screen.Tabs -> Tabs(tab, { tab = it }, nav, snackbar)
-                        is Screen.Session -> Box(Modifier.safeDrawingPadding()) {
-                            SessionScreen(screen.lesson, screen.builder::again, onClose = { pop() }, onNext = nav.startLesson)
+                    places.SaveableStateProvider(screen.key) {
+                        when (screen) {
+                            Screen.Tabs -> Tabs(tab, { tab = it }, nav, snackbar)
+                            is Screen.Session -> Box(Modifier.safeDrawingPadding()) {
+                                SessionScreen(screen.lesson, screen.builder::again, onClose = { pop() }, onNext = nav.startLesson)
+                            }
+                            is Screen.Word -> Box(Modifier.safeDrawingPadding()) { WordDetailScreen(screen.id, nav) }
+                            Screen.Rules -> Box(Modifier.safeDrawingPadding()) { RulesScreen(nav) }
+                            Screen.Settings -> Box(Modifier.safeDrawingPadding()) { SettingsScreen(nav) }
                         }
-                        is Screen.Word -> Box(Modifier.safeDrawingPadding()) { WordDetailScreen(screen.id, nav) }
-                        Screen.Settings -> Box(Modifier.safeDrawingPadding()) { SettingsScreen(nav) }
                     }
                 }
             }
