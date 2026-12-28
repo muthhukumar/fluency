@@ -69,12 +69,16 @@ import com.muthukumar.fluency.data.Entry
 import com.muthukumar.fluency.data.EntryHit
 import com.muthukumar.fluency.data.Phrase
 import com.muthukumar.fluency.data.PhraseKind
+import com.muthukumar.fluency.data.SearchResult
 import com.muthukumar.fluency.data.Word
+import com.muthukumar.fluency.domain.ItemIds
 import com.muthukumar.fluency.domain.Srs
 import com.muthukumar.fluency.domain.Stage
 import com.muthukumar.fluency.domain.TextKit
+import com.muthukumar.fluency.ui.components.ChunkyButton
 import com.muthukumar.fluency.ui.components.Pill
 import com.muthukumar.fluency.ui.components.SpeakButton
+import com.muthukumar.fluency.ui.components.TileLabel
 import com.muthukumar.fluency.ui.components.appear
 import com.muthukumar.fluency.ui.components.pressable
 import com.muthukumar.fluency.ui.session.highlight
@@ -90,8 +94,8 @@ fun WordsScreen(nav: EnglishNav) {
     val context = LocalContext.current
     var query by rememberSaveable { mutableStateOf("") }
     var tab by rememberSaveable { mutableStateOf(WordsTab.MINE) }
-    val hits by produceState(emptyList<EntryHit>(), query) {
-        if (query.isBlank()) { value = emptyList(); return@produceState }
+    val result by produceState<SearchResult?>(null, query) {
+        if (query.isBlank()) { value = null; return@produceState }
         delay(150) // debounce typing
         value = withContext(Dispatchers.IO) { ContentDb.get(context).search(query) }
     }
@@ -116,10 +120,19 @@ fun WordsScreen(nav: EnglishNav) {
         }
         if (query.isNotBlank()) {
             LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                itemsIndexed(hits, key = { _, h -> h.id }) { i, h ->
+                val found = result ?: return@LazyColumn
+                if (found.guessed) item {
+                    Text(
+                        if (found.hits.isEmpty()) "“${query.trim()}” isn't in the dictionary, and nothing is spelled like it."
+                        else "“${query.trim()}” isn't in the dictionary. Did you mean:",
+                        color = Sefira.TextDim, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(8.dp),
+                    )
+                } else if (found.hits.isEmpty()) item {
+                    Text("No word starts with “${query.trim()}”.", color = Sefira.TextDim, modifier = Modifier.padding(8.dp))
+                }
+                itemsIndexed(found.hits, key = { _, h -> h.id }) { i, h ->
                     HitRow(h, Modifier.appear(i).animateItem()) { nav.openWord(h.id) }
                 }
-                if (hits.isEmpty()) item { Text("No matches", color = Sefira.TextMuted, modifier = Modifier.padding(8.dp)) }
             }
         } else {
             Row(
@@ -150,7 +163,7 @@ fun WordsScreen(nav: EnglishNav) {
 }
 
 @Composable
-private fun HitRow(h: EntryHit, modifier: Modifier, onClick: () -> Unit) {
+internal fun HitRow(h: EntryHit, modifier: Modifier, onClick: () -> Unit) {
     Column(
         modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Sefira.Surface).pressable(onClick, pressedScale = 0.98f).padding(14.dp),
     ) {
@@ -174,30 +187,30 @@ private fun MyWords(nav: EnglishNav, saved: Boolean) {
     val ids = remember(progress, saved, stage) {
         if (saved) progress.saved
         else progress.cards.values
-            .filter { it.box > 0 && (stage == null || Srs.stage(it.box) == stage) }
+            .filter { ItemIds.isWord(it.id) && (stage == null || Srs.stage(it.box) == stage) }
             .sortedByDescending { it.added }
             .take(400)
-            .map { it.wordId }
+            .map { it.id }
     }
     val words by produceState(emptyList<Word>(), ids) {
         value = withContext(Dispatchers.IO) { ContentDb.get(context).words(ids) }
     }
     val savedEntries by produceState(emptyList<EntryHit>(), ids, saved) {
         if (!saved) return@produceState
-        value = withContext(Dispatchers.IO) {
-            val db = ContentDb.get(context)
-            ids.mapNotNull { id -> db.entry(id)?.let { e -> EntryHit(e.id, e.word, e.senses.firstOrNull()?.pos ?: "", e.senses.firstOrNull()?.definition ?: "", e.level) } }
-        }
+        value = withContext(Dispatchers.IO) { ContentDb.get(context).entries(ids) }
     }
+    val unlearned = if (saved) progress.saved.count { it !in progress.cards } else 0
 
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (!saved) {
             item {
                 val counts = progress.stageCounts()
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 4.dp)) {
-                    listOf(null, Stage.LEARNING, Stage.FAMILIAR, Stage.MASTERED).forEach { s ->
+                    // "Up next" only takes space when there is something in it.
+                    val stages = listOfNotNull(Stage.NEW.takeIf { counts[it] != null || stage == it }, Stage.LEARNING, Stage.FAMILIAR, Stage.MASTERED)
+                    (listOf(null) + stages).forEach { s ->
                         val on = s == stage
-                        val n = if (s == null) progress.learnedCount else counts[s] ?: 0
+                        val n = if (s == null) counts.values.sum() else counts[s] ?: 0
                         Column(
                             Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
                                 .background(if (on) stageColor(s).copy(alpha = 0.22f) else Sefira.Surface)
@@ -205,10 +218,19 @@ private fun MyWords(nav: EnglishNav, saved: Boolean) {
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Text("$n", style = MaterialTheme.typography.titleLarge, color = stageColor(s))
-                            Text(s?.label ?: "All", style = MaterialTheme.typography.labelSmall, color = Sefira.TextDim)
+                            TileLabel(s?.label ?: "All", size = 11, color = Sefira.TextDim)
                         }
                     }
                 }
+            }
+        }
+        if (unlearned > 0) {
+            item {
+                ChunkyButton("Learn $unlearned saved word${if (unlearned == 1) "" else "s"}", { repo.learnSaved() }, Modifier.fillMaxWidth())
+                Text(
+                    "They come up in your next lessons, three at a time.",
+                    style = MaterialTheme.typography.bodySmall, color = Sefira.TextDim, modifier = Modifier.padding(start = 4.dp, top = 6.dp, bottom = 4.dp),
+                )
             }
         }
         if (saved) {
@@ -234,7 +256,8 @@ private fun MyWords(nav: EnglishNav, saved: Boolean) {
         if (empty) {
             item {
                 Text(
-                    if (saved) "Tap the bookmark on any word to save it here." else "Words you learn in lessons will appear here.",
+                    if (saved) "Tap the bookmark on any word to save it here."
+                    else "Words you get wrong come here and return until you know them. You can also add any word yourself from the search.",
                     color = Sefira.TextMuted, modifier = Modifier.padding(16.dp),
                 )
             }
@@ -338,14 +361,14 @@ fun WordDetailScreen(id: Int, nav: EnglishNav) {
             Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.appear(1)) {
                 LevelPill(e.level)
-                if (card != null && card.box > 0) {
+                if (card != null) {
                     Pill(Srs.stage(card.box).label, stageColor(Srs.stage(card.box)))
-                    StageDots(card.box)
-                } else if (e.level != null) {
-                    TextButton(onClick = { repo.introduce(listOf(id)) }) {
+                    if (card.box > 0) StageDots(card.box) else TextButton(onClick = { repo.forget(id) }) { Text("Remove", color = Sefira.TextDim) }
+                } else {
+                    TextButton(onClick = { repo.learn(id) }) {
                         Icon(Icons.Rounded.Add, null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Add to my words")
+                        Text("Learn this word")
                     }
                 }
             }

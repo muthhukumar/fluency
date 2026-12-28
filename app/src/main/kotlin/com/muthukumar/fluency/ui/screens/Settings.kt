@@ -52,6 +52,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,15 +65,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.muthukumar.fluency.design.Sefira
 import com.muthukumar.fluency.EnglishNav
 import com.muthukumar.fluency.data.Accent
+import com.muthukumar.fluency.data.Backup
 import com.muthukumar.fluency.data.EnglishRepository
-import com.muthukumar.fluency.data.Level
+import com.muthukumar.fluency.data.Goal
 import com.muthukumar.fluency.reminder.EnglishReminder
 import com.muthukumar.fluency.speech.Voice
 import com.muthukumar.fluency.ui.components.ChunkyButton
 import com.muthukumar.fluency.ui.components.appear
 import com.muthukumar.fluency.ui.components.pressable
-
-private val GOALS = listOf(20 to "Casual", 50 to "Regular", 100 to "Serious", 150 to "Intense")
+import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 @Composable
 fun SettingsScreen(nav: EnglishNav) {
@@ -80,6 +82,26 @@ fun SettingsScreen(nav: EnglishNav) {
     val repo = remember { EnglishRepository.get(context) }
     val s by repo.settings.collectAsStateWithLifecycle()
     var confirmReset by remember { mutableStateOf(false) }
+    var restoring by remember { mutableStateOf<Backup?>(null) }
+    /** What the last backup did, kept on screen until the next one. */
+    var backupNote by remember { mutableStateOf<BackupNote?>(null) }
+    val scope = rememberCoroutineScope()
+    val saveFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) scope.launch {
+            backupNote = runCatching { repo.export(uri) }.fold(
+                { BackupNote("Saved: $it.") },
+                { BackupNote("Nothing was saved. ${it.message ?: "The file couldn't be written."}", failed = true) },
+            )
+        }
+    }
+    val openFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            backupNote = null
+            runCatching { repo.readBackup(uri) }
+                .onSuccess { restoring = it }
+                .onFailure { backupNote = BackupNote("Nothing was changed. ${it.message ?: "The file couldn't be read."}", failed = true) }
+        }
+    }
     val notif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         repo.updateSettings { it.copy(reminder = granted) }
         EnglishReminder.sync(context)
@@ -91,35 +113,31 @@ fun SettingsScreen(nav: EnglishNav) {
             Text("Settings", style = MaterialTheme.typography.headlineSmall)
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Section("Level for new words") {
-                Level.entries.forEach { l ->
-                    ChoiceRow(l.title, l.blurb, s.level == l.number) { repo.updateSettings { it.copy(level = l.number) } }
-                }
-            }
             Section("Daily goal") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GOALS.forEach { (xp, name) ->
-                        Segment("$xp XP", name, s.dailyGoal == xp, Modifier.weight(1f)) { repo.updateSettings { it.copy(dailyGoal = xp) } }
+                    Goal.entries.forEach { g ->
+                        Segment("${g.xp} XP", g.title, s.dailyGoal == g.xp, Modifier.weight(1f)) { repo.updateSettings { it.copy(dailyGoal = g.xp) } }
                     }
                 }
+                Text(
+                    Goal.entries.firstOrNull { it.xp == s.dailyGoal }?.time.orEmpty(),
+                    style = MaterialTheme.typography.bodySmall, color = Sefira.TextDim, modifier = Modifier.padding(top = 8.dp),
+                )
             }
-            Section("New words per lesson") {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(3, 5, 8, 10).forEach { n ->
-                        Segment("$n", "words", s.newPerLesson == n, Modifier.weight(1f)) { repo.updateSettings { it.copy(newPerLesson = n) } }
-                    }
-                }
-            }
-            Section("Voice") {
+            Section("Accent") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Accent.entries.forEach { a ->
-                        Segment(a.label, if (a == Accent.US) "en-US" else "en-GB", s.accent == a, Modifier.weight(1f)) {
+                        Segment(a.label, a.tag, s.accent == a, Modifier.weight(1f)) {
                             repo.updateSettings { it.copy(accent = a) }
                             Voice.get(context).configure(a, s.speechRate)
                             Voice.get(context).speak("Hello! How are you today?")
                         }
                     }
                 }
+                Text(
+                    "The accent the app speaks with, and the one it expects from you in Speak.",
+                    style = MaterialTheme.typography.bodySmall, color = Sefira.TextDim, modifier = Modifier.padding(top = 8.dp),
+                )
                 Spacer(Modifier.height(4.dp))
                 SwitchRow("Speak automatically", "Read new words and answers aloud. Speaker buttons still work when this is off.", s.autoSpeak) { on ->
                     repo.updateSettings { it.copy(autoSpeak = on) }
@@ -155,8 +173,21 @@ fun SettingsScreen(nav: EnglishNav) {
                 }
                 SwitchRow("Haptic feedback", "Little buzzes for right and wrong answers", s.haptics) { on -> repo.updateSettings { it.copy(haptics = on) } }
             }
-            Section("Data") {
-                TextButton(onClick = { confirmReset = true }) { Text("Reset progress", color = Sefira.Red) }
+            Section("Your progress") {
+                Text(
+                    "A backup file holds every answer, your path, reviews and saved words. Keep one outside this phone.",
+                    style = MaterialTheme.typography.bodySmall, color = Sefira.TextDim,
+                )
+                Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Segment("Save a backup", "to a file", false, Modifier.weight(1f)) { saveFile.launch("fluency-${LocalDate.now()}.json") }
+                    Segment("Load a backup", "from a file", false, Modifier.weight(1f)) { openFile.launch(arrayOf("application/json", "text/*", "application/octet-stream")) }
+                }
+                backupNote?.let {
+                    Text(it.text, style = MaterialTheme.typography.bodySmall, color = if (it.failed) Sefira.Red else Sefira.Green, modifier = Modifier.padding(top = 10.dp))
+                }
+                TextButton(onClick = { confirmReset = true }, modifier = Modifier.padding(top = 4.dp)) { Text("Reset progress", color = Sefira.Red) }
+            }
+            Section("About") {
                 Text(
                     "Everything works offline. Dictionary: Open English WordNet (CC BY 4.0) and Princeton WordNet. " +
                         "Pronunciations: CMU Pronouncing Dictionary. Example sentences: Tatoeba (CC BY 2.0 FR). " +
@@ -170,12 +201,39 @@ fun SettingsScreen(nav: EnglishNav) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
             title = { Text("Reset all progress?") },
-            text = { Text("Your learned words, XP and streak will be cleared. Saved words and settings stay.") },
+            text = { Text("Your path, levels, reviews, XP and streak will be cleared. Saved words and settings stay. Save a backup first if you may want them back.") },
             confirmButton = { TextButton(onClick = { repo.resetProgress(); confirmReset = false }) { Text("Reset", color = Sefira.Red) } },
             dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Cancel") } },
         )
     }
+    restoring?.let { backup ->
+        AlertDialog(
+            onDismissRequest = { restoring = null },
+            title = { Text("Load this backup?") },
+            text = {
+                val lost = backup.unknown
+                Text(
+                    "It holds ${backup.summary}. It replaces all the progress on this phone." +
+                        if (lost > 0) " $lost of its words aren't in this dictionary and are left out." else "",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    restoring = null
+                    scope.launch {
+                        backupNote = runCatching { repo.restore(backup) }.fold(
+                            { BackupNote("Loaded: ${backup.summary}.") },
+                            { BackupNote("Nothing was changed. The backup couldn't be written.", failed = true) },
+                        )
+                    }
+                }) { Text("Replace my progress") }
+            },
+            dismissButton = { TextButton(onClick = { restoring = null }) { Text("Cancel") } },
+        )
+    }
 }
+
+private class BackupNote(val text: String, val failed: Boolean = false)
 
 @Composable
 private fun Section(title: String, content: @Composable () -> Unit) {
@@ -235,10 +293,9 @@ private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChang
 // ====================================================================== onboarding
 
 @Composable
-fun OnboardingScreen(onDone: (level: Int, goal: Int) -> Unit) {
+fun OnboardingScreen(onDone: (goal: Int) -> Unit) {
     var page by remember { mutableIntStateOf(0) }
-    var level by remember { mutableIntStateOf(Level.INTERMEDIATE.number) }
-    var goal by remember { mutableIntStateOf(50) }
+    var goal by remember { mutableIntStateOf(Goal.REGULAR.xp) }
     Column(Modifier.fillMaxSize().padding(24.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center) {
             repeat(3) { i ->
@@ -261,19 +318,34 @@ fun OnboardingScreen(onDone: (level: Int, goal: Int) -> Unit) {
                 when (p) {
                     0 -> Welcome()
                     1 -> {
-                        Text("What's your English level?", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.appear(0))
-                        Text("This decides which words you learn first. You can change it any time.", style = MaterialTheme.typography.bodyMedium, color = Sefira.TextDim, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp).appear(1))
-                        Level.entries.forEachIndexed { i, l ->
-                            Box(Modifier.appear(i + 2)) { ChoiceRow(l.title, l.blurb, level == l.number) { level = l.number } }
+                        Text("You start at A1", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.appear(0))
+                        Text(
+                            "Even if your English is good: gaps hide in the basics, and the higher levels stand on them.",
+                            style = MaterialTheme.typography.bodyLarge, color = Sefira.TextDim, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp).appear(1),
+                        )
+                        listOf(
+                            "Check" to "One question per topic finds what you don't know yet.",
+                            "Close the gaps" to "You try first. After a mistake you see the rule, then new questions on it.",
+                            "Test" to "85% on questions you've never seen opens the next level, up to C2.",
+                        ).forEachIndexed { i, (title, text) ->
+                            Row(Modifier.padding(vertical = 8.dp).appear(i + 2)) {
+                                Text("${i + 1}", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.width(32.dp))
+                                Column {
+                                    Text(title, style = MaterialTheme.typography.titleMedium)
+                                    Text(text, style = MaterialTheme.typography.bodyMedium, color = Sefira.TextDim)
+                                }
+                            }
                         }
+                        Text(
+                            "Know a level already? Its check takes 5 minutes, and you can open any level.",
+                            style = MaterialTheme.typography.bodyMedium, color = Sefira.TextDim, modifier = Modifier.padding(top = 12.dp).appear(5),
+                        )
                     }
                     else -> {
                         Text("Pick a daily goal", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.appear(0))
-                        Text("Small and steady wins. One lesson is about 40–60 XP.", style = MaterialTheme.typography.bodyMedium, color = Sefira.TextDim, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp).appear(1))
-                        GOALS.forEachIndexed { i, (xp, name) ->
-                            Box(Modifier.appear(i + 2)) {
-                                ChoiceRow("$name · $xp XP a day", listOf("About 5 minutes", "About 10 minutes", "About 20 minutes", "30 minutes or more")[i], goal == xp) { goal = xp }
-                            }
+                        Text("Small and steady wins. You can change it any time.", style = MaterialTheme.typography.bodyMedium, color = Sefira.TextDim, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp).appear(1))
+                        Goal.entries.forEachIndexed { i, g ->
+                            Box(Modifier.appear(i + 2)) { ChoiceRow("${g.title} · ${g.xp} XP a day", g.time, goal == g.xp) { goal = g.xp } }
                         }
                     }
                 }
@@ -281,7 +353,7 @@ fun OnboardingScreen(onDone: (level: Int, goal: Int) -> Unit) {
         }
         ChunkyButton(
             when (page) { 0 -> "Get started"; 1 -> "Continue"; else -> "Start learning" },
-            { if (page < 2) page++ else onDone(level, goal) },
+            { if (page < 2) page++ else onDone(goal) },
             Modifier.fillMaxWidth(),
         )
         if (page > 0) {

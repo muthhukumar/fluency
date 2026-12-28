@@ -118,6 +118,13 @@ jobs:
           # CI must use its own JDK (from setup-java). Strip the line for this build only.
           [ -f gradle.properties ] && sed -i '/^org\.gradle\.java\.home=/d' gradle.properties || true
 
+      - name: Check the course and run the tests
+        working-directory: ${{ env.ANDROID_DIR }}
+        run: |
+          python3 tools/content.py check
+          chmod +x gradlew
+          ./gradlew ":$APP_MODULE:testDebugUnitTest" -PnoBump
+
       - name: Build
         working-directory: ${{ env.ANDROID_DIR }}
         env:

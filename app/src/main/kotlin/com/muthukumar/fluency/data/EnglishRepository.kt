@@ -1,13 +1,26 @@
 package com.muthukumar.fluency.data
 
 import android.content.Context
+import android.net.Uri
 import com.muthukumar.fluency.augur.AugurAnswers
 import com.muthukumar.fluency.augur.AugurDoor
 import com.muthukumar.fluency.domain.Card
 import com.muthukumar.fluency.domain.DayStat
+import com.muthukumar.fluency.domain.ItemIds
+import com.muthukumar.fluency.domain.LevelPath
+import com.muthukumar.fluency.domain.PathState
+import com.muthukumar.fluency.domain.Rating
+import com.muthukumar.fluency.domain.RatingTrend
+import com.muthukumar.fluency.domain.ReviewLog
+import com.muthukumar.fluency.domain.Skill
 import com.muthukumar.fluency.domain.Srs
 import com.muthukumar.fluency.domain.Stage
+import com.muthukumar.fluency.domain.Step
 import com.muthukumar.fluency.domain.Streaks
+import com.muthukumar.fluency.domain.TestResult
+import com.muthukumar.fluency.domain.TopicAnswer
+import com.muthukumar.fluency.domain.TopicProgress
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -18,15 +31,24 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 
-enum class Accent(val label: String) { US("American"), UK("British") }
+/** The English the app speaks and listens for; [tag] is what the phone's speech engines call it. */
+enum class Accent(val label: String, val tag: String) { US("American", "en-US"), UK("British", "en-GB"), INDIA("Indian", "en-IN") }
+
+/** XP a day. A lesson of about five minutes is worth 150 to 200. */
+enum class Goal(val xp: Int, val title: String, val time: String) {
+    CASUAL(75, "Casual", "Half a lesson, about 3 minutes"),
+    REGULAR(150, "Regular", "One lesson, about 5 minutes"),
+    SERIOUS(300, "Serious", "Two lessons, about 10 minutes"),
+    INTENSE(450, "Intense", "Three lessons, about 15 minutes"),
+}
 
 data class EnglishSettings(
     val onboarded: Boolean = false,
-    val level: Int = Level.INTERMEDIATE.number,
-    val dailyGoal: Int = 50,
-    val newPerLesson: Int = 5,
+    val dailyGoal: Int = Goal.REGULAR.xp,
     val accent: Accent = Accent.US,
     val speechRate: Float = 0.9f,
     /** Read words and answers aloud on their own; the speaker buttons always work. */
@@ -41,9 +63,7 @@ fun loadSettings(context: Context): EnglishSettings {
     val prefs = context.getSharedPreferences("english_settings", Context.MODE_PRIVATE)
     return EnglishSettings(
         onboarded = prefs.getBoolean("onboarded", false),
-        level = prefs.getInt("level", Level.INTERMEDIATE.number),
-        dailyGoal = prefs.getInt("goal", 50),
-        newPerLesson = prefs.getInt("newPerLesson", 5),
+        dailyGoal = prefs.getInt("dailyXp", 0).takeIf { it > 0 } ?: goalBefore(prefs.getInt("goal", 0)),
         accent = runCatching { Accent.valueOf(prefs.getString("accent", null) ?: "US") }.getOrDefault(Accent.US),
         speechRate = prefs.getFloat("rate", 0.9f),
         autoSpeak = prefs.getBoolean("autoSpeak", true),
@@ -52,6 +72,14 @@ fun loadSettings(context: Context): EnglishSettings {
         reminderHour = prefs.getInt("hour", 19),
     )
 }
+
+/** Goals used to be 20, 50, 100 or 150 XP, which one lesson passed. The same name now asks for its real number of lessons. */
+private fun goalBefore(xp: Int) = when (xp) {
+    20 -> Goal.CASUAL
+    100 -> Goal.SERIOUS
+    150 -> Goal.INTENSE
+    else -> Goal.REGULAR
+}.xp
 
 /** Everything the screens show about the learner's progress. */
 data class Progress(
@@ -65,18 +93,34 @@ data class Progress(
     val cards: Map<Int, Card> = emptyMap(),
     val skills: Map<String, Pair<Int, Int>> = emptyMap(),
     val saved: List<Int> = emptyList(),
+    /** Everything asked so far (see [ItemIds]) with the last answer, longest ago first. */
+    val seen: Map<Int, Boolean> = emptyMap(),
+    val path: PathState = PathState(),
+    val ratings: Map<Skill, RatingTrend> = emptyMap(),
 ) {
-    val dueCount: Int get() = cards.values.count { it.box > 0 && it.due <= today }
-    val learnedCount: Int get() = cards.values.count { it.box > 0 }
-    val masteredCount: Int get() = cards.values.count { Srs.stage(it.box) == Stage.MASTERED }
+    /** Missed before and due again, most overdue first. */
+    val due: List<Card> by lazy {
+        cards.values.filter { it.box > 0 && it.due <= today }.sortedWith(compareBy({ it.due }, { it.box }))
+    }
+    /** Words the learner asked for that haven't been in a lesson yet, oldest first. */
+    val waiting: List<Card> by lazy { cards.values.filter { it.box == 0 }.sortedBy { it.added } }
+    val reviewCount: Int get() = due.size + waiting.size
+    /** Words answered right the last time they came up. */
+    val knownCount: Int by lazy { seen.count { (id, right) -> right && ItemIds.isWord(id) } }
     val doneToday: Boolean get() = todayXp > 0
-    fun stageCounts(): Map<Stage, Int> = cards.values.groupingBy { Srs.stage(it.box) }.eachCount()
+    val level: Int get() = path.current?.level?.number ?: 1
+    fun stageCounts(): Map<Stage, Int> = cards.values.filter { ItemIds.isWord(it.id) }.groupingBy { Srs.stage(it.box) }.eachCount()
 }
 
 /** Single source of truth for the English module. All database work happens off the main thread. */
-class EnglishRepository private constructor(private val context: Context) {
+class EnglishRepository internal constructor(
+    private val context: Context,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO.limitedParallelism(1),
+    private val clock: Clock = Clock.systemDefaultZone(),
+    private val openContent: () -> ContentDb = { ContentDb.get(context) },
+) {
     // One writer thread keeps read-modify-write updates (cards, day totals) in order.
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
+    private val scope = CoroutineScope(SupervisorJob() + dispatcher)
     private val prefs = context.getSharedPreferences("english_settings", Context.MODE_PRIVATE)
     private val progressDb = ProgressDb(context)
 
@@ -98,19 +142,22 @@ class EnglishRepository private constructor(private val context: Context) {
     private fun loadContent() {
         scope.launch {
             _contentError.value = false
-            val loaded = runCatching { ContentDb.get(context) }.getOrNull()
+            val loaded = runCatching(openContent).getOrNull()
+            // Progress first: the screens open as soon as there is content, and need to know the level by then.
+            if (loaded != null) refresh(loaded)
             _content.value = loaded
             _contentError.value = loaded == null
-            if (loaded != null) refresh()
         }
     }
 
     /** Retries unpacking the dictionary after a failed first launch. */
     fun retryContent() { loadContent() }
 
-    private fun today() = LocalDate.now().toEpochDay()
+    private fun today() = LocalDate.now(clock).toEpochDay()
 
-    private fun refresh() {
+    private fun dayOf(at: Long) = Instant.ofEpochMilli(at).atZone(clock.zone).toLocalDate().toEpochDay()
+
+    private fun refresh(content: ContentDb? = _content.value) {
         val days = progressDb.days()
         val active = days.filter { it.xp > 0 }.map { it.day }.toSet()
         val today = today()
@@ -122,40 +169,46 @@ class EnglishRepository private constructor(private val context: Context) {
             longestStreak = Streaks.longest(active),
             totalXp = days.sumOf { it.xp },
             days = days.associateBy { it.day },
-            cards = progressDb.cards().associateBy { it.wordId },
+            cards = progressDb.cards().associateBy { it.id },
             skills = progressDb.skills(),
-            saved = progressDb.saved(),
+            saved = progressDb.saved().map { it.wordId },
+            seen = progressDb.seen(),
+            path = content?.let(::path) ?: PathState(),
+            ratings = trends(progressDb.ratings(), today),
         )
     }
+
+    private fun path(content: ContentDb): PathState {
+        val topicOf = HashMap<Int, Int>()
+        content.questionIds.forEach { (topic, ids) -> ids.forEach { topicOf[it] = topic } }
+        val answers = progressDb.questionAnswers().groupBy { topicOf[it.questionId] }
+        val tests = progressDb.tests().groupBy { it.level }
+        return PathState(
+            Level.entries.map { level ->
+                val topics = content.topics.filter { it.level == level.number }.map { t ->
+                    TopicProgress(t, answers[t.id].orEmpty().map { TopicAnswer(it.correct, dayOf(it.at)) })
+                }
+                LevelPath(level, topics, tests[level.number].orEmpty())
+            },
+        )
+    }
+
+    /** Where every skill is now, next to where it was a month ago or, before that, when it was first rated. */
+    private fun trends(ratings: List<DayRating>, today: Long): Map<Skill, RatingTrend> =
+        ratings.groupBy { it.skill }.mapNotNull { (name, days) ->
+            val skill = Skill.entries.firstOrNull { it.name == name } ?: return@mapNotNull null
+            val before = days.lastOrNull { it.day <= today - TREND_DAYS } ?: days.first()
+            skill to RatingTrend(days.last().rating, before.rating.value, before.day)
+        }.toMap()
 
     /** Re-reads progress; call when the date may have changed (e.g. app resumed). */
     fun reload() = scope.launch { refresh() }
 
     // ------------------------------------------------------------------ learning
 
-    suspend fun lessonWords(count: Int): List<Word> = withContext(Dispatchers.IO) {
-        val content = ContentDb.get(context)
-        content.newWords(_settings.value.level, _progress.value.cards.keys, count)
-    }
-
-    suspend fun dueWords(limit: Int): List<Word> = withContext(Dispatchers.IO) {
-        val today = today()
-        val due = _progress.value.cards.values.filter { it.box > 0 && it.due <= today }
-            .sortedWith(compareBy({ it.due }, { it.box }))
-            .take(limit)
-            .map { it.wordId }
-        ContentDb.get(context).words(due)
-    }
-
-    fun introduce(wordIds: List<Int>) = scope.launch {
-        val today = today()
-        progressDb.putCards(wordIds.map { Srs.introduce(it, today) })
-        progressDb.addToDay(today, newWords = wordIds.size)
-        refresh()
-    }
-
-    fun markKnown(wordId: Int) = scope.launch {
-        progressDb.putCards(listOf(Srs.known(wordId, today())))
+    /** Puts a word the learner picked at the front of the next lesson. */
+    fun learn(wordId: Int) = scope.launch {
+        progressDb.putCards(listOf(Srs.introduce(wordId, today())))
         refresh()
     }
 
@@ -169,25 +222,53 @@ class EnglishRepository private constructor(private val context: Context) {
         refresh()
     }
 
-    fun forget(wordId: Int) = scope.launch {
-        progressDb.removeCard(wordId)
+    /** Takes a word out of review. */
+    fun forget(id: Int) = scope.launch {
+        progressDb.removeCard(id)
         refresh()
     }
 
-    /** Records one answered question. [wordId] updates that word's review schedule. */
-    fun recordAnswer(skill: String, correct: Boolean, xp: Int, wordId: Int? = null) = scope.launch {
+    /**
+     * Records one answer. A miss puts the word or phrase in review and a right answer moves it further out; what
+     * was right the first time never comes back. [retry] is a second chance in the same lesson: it counts for the
+     * topic, but not for accuracy or the rating.
+     */
+    fun recordAnswer(q: Step.Question, correct: Boolean, xp: Int, retry: Boolean) = scope.launch {
         val today = today()
-        var review = 0
-        if (wordId != null) {
-            val card = progressDb.card(wordId) ?: Srs.introduce(wordId, today)
-            // Only the first answer of the day moves a word between boxes.
-            if (card.box == 0 || card.due <= today || !correct) {
-                progressDb.putCards(listOf(Srs.review(card, correct, today)))
-                review = 1
-            }
+        val id = q.itemId
+        val card = if (ItemIds.isScheduled(id)) progressDb.card(id) else null
+        val moved = when {
+            card != null -> if (Srs.counts(card, correct, today)) Srs.review(card, correct, today) else null
+            correct || !ItemIds.isScheduled(id) -> null
+            else -> Srs.missed(id, today)
         }
-        progressDb.addSkill(skill, correct)
-        progressDb.addToDay(today, xp = xp, reviews = review, correct = if (correct) 1 else 0, answered = 1)
+        moved?.let { progressDb.putCards(listOf(it)) }
+        progressDb.log(ReviewLog(clock.millis(), id, exercise(q), correct, card?.box ?: 0, moved?.box ?: card?.box ?: 0))
+        if (!retry && q.rated) {
+            progressDb.addSkill(q.skill.name, correct)
+            rate(q, correct, today)
+        }
+        progressDb.addToDay(
+            today, xp = xp,
+            newWords = if (card == null && moved != null && ItemIds.isWord(id)) 1 else 0,
+            reviews = if (card != null && moved != null) 1 else 0,
+            correct = if (correct && !retry) 1 else 0,
+            answered = if (retry) 0 else 1,
+        )
+        refresh()
+    }
+
+    private fun exercise(q: Step.Question) = if (q is Step.Choice) q.kind.name else q::class.java.simpleName.uppercase()
+
+    private fun rate(q: Step.Question, correct: Boolean, today: Long) {
+        val now = progressDb.ratings().lastOrNull { it.skill == q.skill.name }?.rating
+            ?: Rating(_progress.value.level.toDouble())
+        progressDb.putRating(DayRating(q.skill.name, today, now.after(correct, q.level, q.choices)))
+    }
+
+    /** Records a level test that was answered to the end. */
+    fun finishTest(level: Int, right: Int, total: Int) = scope.launch {
+        progressDb.putTest(TestResult(level, right, total, clock.millis()))
         refresh()
     }
 
@@ -201,8 +282,41 @@ class EnglishRepository private constructor(private val context: Context) {
         refresh()
     }
 
+    /** Puts every saved word that isn't in review yet into the next lessons. */
+    fun learnSaved() = scope.launch {
+        val have = progressDb.cards().map { it.id }.toSet()
+        progressDb.putCards(progressDb.saved().map { it.wordId }.filter { it !in have }.map { Srs.introduce(it, today()) })
+        refresh()
+    }
+
     fun resetProgress() = scope.launch {
         progressDb.reset()
+        refresh()
+    }
+
+    // ------------------------------------------------------------------ backup
+
+    /** Writes all progress to [to] and says what went in. */
+    suspend fun export(to: Uri): BackupSummary = withContext(dispatcher) {
+        val content = openContent()
+        val backup = Backup(
+            progressDb.cards(), progressDb.days(), progressDb.skills(), progressDb.saved(),
+            progressDb.reviews(), progressDb.ratings(), progressDb.tests(),
+        )
+        val out = checkNotNull(context.contentResolver.openOutputStream(to, "wt")) { "The file couldn't be opened." }
+        out.bufferedWriter().use { it.write(backup.toJson(content::cardText)) }
+        backup.summary
+    }
+
+    /** Reads a backup without changing anything, so the learner can see what is in it first. */
+    internal suspend fun readBackup(from: Uri): Backup = withContext(dispatcher) {
+        val file = checkNotNull(context.contentResolver.openInputStream(from)) { "The file couldn't be opened." }
+        Backup.fromJson(file.bufferedReader().use { it.readText() }, openContent()::findCard)
+    }
+
+    /** Replaces all progress with [backup]. */
+    internal suspend fun restore(backup: Backup): Unit = withContext(dispatcher) {
+        progressDb.replaceAll(backup)
         refresh()
     }
 
@@ -213,9 +327,7 @@ class EnglishRepository private constructor(private val context: Context) {
         _settings.value = s
         prefs.edit()
             .putBoolean("onboarded", s.onboarded)
-            .putInt("level", s.level)
-            .putInt("goal", s.dailyGoal)
-            .putInt("newPerLesson", s.newPerLesson)
+            .putInt("dailyXp", s.dailyGoal)
             .putString("accent", s.accent.name)
             .putFloat("rate", s.speechRate)
             .putBoolean("autoSpeak", s.autoSpeak)
@@ -226,6 +338,9 @@ class EnglishRepository private constructor(private val context: Context) {
     }
 
     companion object {
+        /** How far back "since" looks when it shows how a skill has moved. */
+        private const val TREND_DAYS = 30
+
         @Volatile private var instance: EnglishRepository? = null
         fun get(context: Context): EnglishRepository {
             instance?.let { return it }

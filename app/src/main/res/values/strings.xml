@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Fluency</string>
+    <string name="look_up">Look up in Fluency</string>
     <string name="augur_permission_label">Fluency for Augur</string>
     <string name="augur_permission_description">Lets Augur show a word on your home screen and record whether you knew it.</string>
     <string name="augur_cert" translatable="false">8a3248740fa547c719142023ef6aabaeed4d4a95dbe95d482e2f2d75759e5cfc</string>

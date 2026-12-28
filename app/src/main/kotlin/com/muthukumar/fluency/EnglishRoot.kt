@@ -29,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Book
 import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -65,13 +67,15 @@ import com.muthukumar.fluency.design.Sefira
 import com.muthukumar.fluency.design.SefiraTheme
 import com.muthukumar.fluency.data.ContentDb
 import com.muthukumar.fluency.data.EnglishRepository
-import com.muthukumar.fluency.data.PhraseKind
 import com.muthukumar.fluency.domain.Lesson
 import com.muthukumar.fluency.domain.LessonBuilder
+import com.muthukumar.fluency.domain.LessonRequest
 import com.muthukumar.fluency.domain.LessonType
 import com.muthukumar.fluency.nav.DeepLink
 import com.muthukumar.fluency.speech.Voice
 import com.muthukumar.fluency.ui.components.ChunkyButton
+import com.muthukumar.fluency.ui.components.TileLabel
+import com.muthukumar.fluency.ui.screens.CoveredScreen
 import com.muthukumar.fluency.ui.screens.HomeScreen
 import com.muthukumar.fluency.ui.screens.OnboardingScreen
 import com.muthukumar.fluency.ui.screens.PracticeScreen
@@ -87,17 +91,17 @@ import kotlinx.coroutines.withContext
 
 sealed interface Screen {
     data object Tabs : Screen
-    data class Session(val lesson: Lesson) : Screen
+    data class Session(val lesson: Lesson, val builder: LessonBuilder) : Screen
     data class Word(val id: Int) : Screen
     data object Settings : Screen
 }
 
-enum class Tab(val label: String) { TODAY("Today"), PRACTICE("Practice"), WORDS("Words"), PROGRESS("Progress") }
+enum class Tab(val label: String) { TODAY("Today"), PRACTICE("Practice"), COVERED("Covered"), WORDS("Words"), PROGRESS("Progress") }
 
 /** Navigation actions shared by every screen of the module. */
 class EnglishNav(
     val openWord: (Int) -> Unit,
-    val startLesson: (LessonType, String?) -> Unit,
+    val startLesson: (LessonRequest) -> Unit,
     val openSettings: () -> Unit,
     val back: () -> Unit,
 )
@@ -161,19 +165,21 @@ private fun EnglishApp() {
     val nav = remember {
         EnglishNav(
             openWord = { push(Screen.Word(it)) },
-            startLesson = { type, topic ->
+            startLesson = { request ->
                 if (!starting) {
                     starting = true
                     scope.launch {
-                        val lesson = runCatching { buildLesson(context, repo, type, topic) }.getOrNull()
+                        val session = runCatching { prepare(context, repo, request) }.getOrNull()
                         starting = false
-                        if (lesson == null || lesson.steps.isEmpty()) {
-                            snackbar.showSnackbar(
-                                if (type == LessonType.REVIEW) "Nothing to review right now — learn some new words!"
-                                else "Couldn't prepare that lesson. Try again."
-                            )
+                        if (session != null) {
+                            // The next step of the path replaces the lesson that led to it.
+                            if (stack.last() is Screen.Session) pop()
+                            push(session)
                         } else {
-                            push(Screen.Session(lesson))
+                            snackbar.showSnackbar(
+                                if (request.type == LessonType.REVIEW) "Nothing to review right now. Words you miss come here."
+                                else "Couldn't prepare that lesson. Try again.",
+                            )
                         }
                     }
                 }
@@ -191,9 +197,7 @@ private fun EnglishApp() {
             content == null && contentError -> ContentError { repo.retryContent() }
             content == null -> Loading()
             !settings.onboarded -> Box(Modifier.safeDrawingPadding()) {
-                OnboardingScreen { level, goal ->
-                    repo.updateSettings { it.copy(onboarded = true, level = level, dailyGoal = goal) }
-                }
+                OnboardingScreen { goal -> repo.updateSettings { it.copy(onboarded = true, dailyGoal = goal) } }
             }
             else -> {
                 var depth by remember { mutableStateOf(stack.size) }
@@ -217,7 +221,7 @@ private fun EnglishApp() {
                     when (screen) {
                         Screen.Tabs -> Tabs(tab, { tab = it }, nav, snackbar)
                         is Screen.Session -> Box(Modifier.safeDrawingPadding()) {
-                            SessionScreen(screen.lesson, onClose = { pop() })
+                            SessionScreen(screen.lesson, screen.builder::again, onClose = { pop() }, onNext = nav.startLesson)
                         }
                         is Screen.Word -> Box(Modifier.safeDrawingPadding()) { WordDetailScreen(screen.id, nav) }
                         Screen.Settings -> Box(Modifier.safeDrawingPadding()) { SettingsScreen(nav) }
@@ -239,6 +243,7 @@ private fun Tabs(tab: Tab, onTab: (Tab) -> Unit, nav: EnglishNav, snackbar: Snac
                     val icon = when (t) {
                         Tab.TODAY -> Icons.Rounded.WbSunny
                         Tab.PRACTICE -> Icons.Rounded.FitnessCenter
+                        Tab.COVERED -> Icons.Rounded.GridView
                         Tab.WORDS -> Icons.Rounded.Book
                         Tab.PROGRESS -> Icons.Rounded.BarChart
                     }
@@ -246,8 +251,11 @@ private fun Tabs(tab: Tab, onTab: (Tab) -> Unit, nav: EnglishNav, snackbar: Snac
                         selected = tab == t,
                         onClick = { onTab(t) },
                         icon = { Icon(icon, t.label) },
-                        label = { Text(t.label) },
-                        colors = NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)),
+                        label = { TileLabel(t.label, size = 12) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                            indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
+                        ),
                     )
                 }
             }
@@ -262,6 +270,7 @@ private fun Tabs(tab: Tab, onTab: (Tab) -> Unit, nav: EnglishNav, snackbar: Snac
                 when (t) {
                     Tab.TODAY -> HomeScreen(nav, onTab)
                     Tab.PRACTICE -> PracticeScreen(nav)
+                    Tab.COVERED -> CoveredScreen(nav)
                     Tab.WORDS -> WordsScreen(nav)
                     Tab.PROGRESS -> ProgressScreen()
                 }
@@ -282,7 +291,7 @@ private fun Loading() {
             Text("Aa", style = MaterialTheme.typography.headlineLarge.copy(fontSize = 40.sp), color = Sefira.Bg)
         }
         Spacer(Modifier.height(20.dp))
-        Text("Preparing your lessons…", style = MaterialTheme.typography.bodyLarge, color = Sefira.TextDim)
+        Text("Unpacking the dictionary", style = MaterialTheme.typography.bodyLarge, color = Sefira.TextDim)
     }
 }
 
@@ -306,25 +315,8 @@ private fun ContentError(retry: () -> Unit) {
 }
 
 /** Builds a lesson off the main thread. Returns null when there's nothing to practise. */
-private suspend fun buildLesson(context: android.content.Context, repo: EnglishRepository, type: LessonType, topic: String?): Lesson? =
+private suspend fun prepare(context: android.content.Context, repo: EnglishRepository, request: LessonRequest): Screen.Session? =
     withContext(Dispatchers.IO) {
-        val db = ContentDb.get(context)
-        val settings = repo.settings.value
-        val b = LessonBuilder(db, settings.level)
-        suspend fun learnedPool(n: Int) = db.words(repo.progress.value.cards.filterValues { it.box > 0 }.keys.shuffled().take(n))
-        when (type) {
-            LessonType.DAILY -> b.daily(repo.lessonWords(settings.newPerLesson), repo.dueWords(10))
-            LessonType.REVIEW -> repo.dueWords(20).takeIf { it.isNotEmpty() }?.let { b.review(it) }
-            LessonType.VOCAB -> {
-                val pool = learnedPool(30)
-                b.vocab(if (pool.size >= 10) pool else pool + db.randomWords(settings.level, 20 - pool.size))
-            }
-            LessonType.GRAMMAR -> b.grammar(topic)
-            LessonType.CONFUSABLES -> b.confusables()
-            LessonType.IDIOMS -> b.phrases(PhraseKind.IDIOM)
-            LessonType.PHRASAL -> b.phrases(PhraseKind.PHRASAL)
-            LessonType.SPELL -> b.spell(learnedPool(20))
-            LessonType.BUILD -> b.build()
-            LessonType.SPEAK -> b.speak()
-        }
+        val builder = LessonBuilder(ContentDb.get(context), repo.progress.value)
+        builder.build(request)?.let { Screen.Session(it, builder) }
     }

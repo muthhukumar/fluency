@@ -14,6 +14,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -37,7 +38,9 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SlowMotionVideo
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -51,6 +54,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,6 +69,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
@@ -80,12 +85,14 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.muthukumar.fluency.design.Sefira
+import com.muthukumar.fluency.data.Accent
 import com.muthukumar.fluency.data.Word
 import com.muthukumar.fluency.domain.ChoiceKind
 import com.muthukumar.fluency.domain.Step
 import com.muthukumar.fluency.domain.TextKit
 import com.muthukumar.fluency.speech.Hearing
 import com.muthukumar.fluency.speech.Listener
+import com.muthukumar.fluency.speech.Recorder
 import com.muthukumar.fluency.speech.Voice
 import com.muthukumar.fluency.ui.components.ChunkyButton
 import com.muthukumar.fluency.ui.components.Pill
@@ -227,15 +234,13 @@ fun ChoiceStep(step: Step.Choice, locked: Boolean, onAnswer: (Boolean) -> Unit) 
     val scope = rememberCoroutineScope()
     val accent = MaterialTheme.colorScheme.primary
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).then(StepPadding).padding(bottom = 260.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).then(StepPadding).padding(bottom = 320.dp)) {
         StepTitle(step.title)
         when (step.kind) {
             ChoiceKind.WORD_TO_MEANING, ChoiceKind.PHRASE_MEANING -> {
                 Row(Modifier.fillMaxWidth().appear(1), verticalAlignment = Alignment.CenterVertically) {
-                    if (step.speak != null) {
-                        SpeakButton(step.headline, size = 52.dp)
-                        Spacer(Modifier.width(14.dp))
-                    }
+                    SpeakButton(step.headline, size = 52.dp)
+                    Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(step.headline, style = MaterialTheme.typography.headlineMedium)
                         step.chip?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Sefira.TextMuted, fontStyle = FontStyle.Italic) }
@@ -250,13 +255,19 @@ fun ChoiceStep(step: Step.Choice, locked: Boolean, onAnswer: (Boolean) -> Unit) 
                     Text(step.headline, style = MaterialTheme.typography.titleLarge.copy(lineHeight = 30.sp))
                 }
             }
-            ChoiceKind.FILL_GAP, ChoiceKind.GRAMMAR, ChoiceKind.PHRASE_GAP -> {
+            ChoiceKind.TOPIC_PICK -> Unit
+            ChoiceKind.TOPIC_ERROR -> {
+                Text(
+                    step.headline, style = MaterialTheme.typography.titleLarge.copy(lineHeight = 32.sp),
+                    modifier = Modifier.fillMaxWidth().appear(1).clip(RoundedCornerShape(20.dp)).background(Sefira.Surface).padding(18.dp),
+                )
+            }
+            ChoiceKind.FILL_GAP, ChoiceKind.TOPIC_GAP, ChoiceKind.PHRASE_GAP -> {
                 Column(
                     Modifier.fillMaxWidth().appear(1).clip(RoundedCornerShape(20.dp)).background(Sefira.Surface).padding(18.dp),
                 ) {
                     step.chip?.let { Pill(it, accent); Spacer(Modifier.height(10.dp)) }
-                    val fill = picked?.let { if (locked) step.answer else it }
-                    GapText(step.headline, fill, if (picked == step.answer) Sefira.Green else if (locked) Sefira.Green else accent)
+                    GapText(step.headline, if (locked) step.answer else picked, if (locked) Sefira.Green else accent)
                 }
             }
         }
@@ -277,6 +288,15 @@ fun ChoiceStep(step: Step.Choice, locked: Boolean, onAnswer: (Boolean) -> Unit) 
                 }
             }
         }
+        if (!locked) DontKnow { onAnswer(false) }
+    }
+}
+
+/** An honest way out: a lucky guess would hide a gap. */
+@Composable
+private fun ColumnScope.DontKnow(onClick: () -> Unit) {
+    TextButton(onClick = onClick, modifier = Modifier.padding(top = 10.dp).align(Alignment.CenterHorizontally)) {
+        Text("I don't know", color = Sefira.TextDim)
     }
 }
 
@@ -323,7 +343,7 @@ fun OptionButton(text: String, index: Int, state: OptionState, enabled: Boolean,
             }
         }
         Spacer(Modifier.width(14.dp))
-        Text(text.replace("—", "(no word)"), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+        Text(if (text == TextKit.NO_WORD) "(no word)" else text, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -338,7 +358,7 @@ fun GapText(text: String, fill: String?, fillColor: Color) {
                 withStyle(SpanStyle(color = Sefira.TextMuted, letterSpacing = 1.sp)) { append(" ________ ") }
             } else {
                 withStyle(SpanStyle(color = fillColor, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)) {
-                    append(fill.replace("—", "∅"))
+                    append(if (fill == TextKit.NO_WORD) "∅" else fill)
                 }
             }
             append(parts[1])
@@ -358,18 +378,20 @@ fun SpellStep(step: Step.Spell, locked: Boolean, onAnswer: (Boolean) -> Unit) {
     val focus = remember { FocusRequester() }
     val shake = remember(step.key) { ShakeState() }
     val scope = rememberCoroutineScope()
-    val result = if (locked) TextKit.sameSpelling(text, step.word.word) else null
-    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    // "bare" is a right answer to the sound of "bear".
+    fun right() = TextKit.sameSpelling(text, step.word.word) || step.alsoRight.any { TextKit.sameSpelling(text, it) }
+    val result = if (locked) right() else null
+    val keyboard = LocalSoftwareKeyboardController.current
 
     LaunchedEffect(step.key) {
         delay(400)
-        voice.say(step.word.word)
+        voice.speak(step.word.word)
         runCatching { focus.requestFocus() }
     }
     fun check() {
         if (text.isBlank() || locked) return
         keyboard?.hide()
-        val ok = TextKit.sameSpelling(text, step.word.word)
+        val ok = right()
         if (!ok) scope.launch { shake.shake() }
         onAnswer(ok)
     }
@@ -382,22 +404,8 @@ fun SpellStep(step: Step.Spell, locked: Boolean, onAnswer: (Boolean) -> Unit) {
             SpeakButton(step.word.word, size = 64.dp, slow = true, icon = Icons.Rounded.SlowMotionVideo, color = Sefira.Teal)
         }
         Spacer(Modifier.height(24.dp))
-        OutlinedTextField(
-            value = text,
-            onValueChange = { if (!locked) text = it.take(30) },
-            modifier = Modifier.fillMaxWidth().focusRequester(focus).shake(shake).appear(2),
-            singleLine = true,
-            textStyle = MaterialTheme.typography.headlineSmall.copy(textAlign = TextAlign.Center),
-            placeholder = { Text("Type the word", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = Sefira.TextMuted) },
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { check() }),
-            shape = RoundedCornerShape(18.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = when (result) { true -> Sefira.Green; false -> Sefira.Red; null -> MaterialTheme.colorScheme.primary },
-                unfocusedBorderColor = when (result) { true -> Sefira.Green; false -> Sefira.Red; null -> Sefira.Outline },
-            ),
-        )
-        if (result == false) {
+        AnswerField(text, { if (!locked) text = it.take(30) }, "Type the word", result, ::check, Modifier.focusRequester(focus).shake(shake).appear(2))
+        if (result == false && text.isNotBlank()) {
             Spacer(Modifier.height(10.dp))
             SpellingDiff(text.trim(), step.word.word)
         }
@@ -416,7 +424,292 @@ fun SpellStep(step: Step.Spell, locked: Boolean, onAnswer: (Boolean) -> Unit) {
             }
         }
         Spacer(Modifier.height(16.dp))
-        if (!locked) ChunkyButton("Check", ::check, Modifier.fillMaxWidth(), enabled = text.isNotBlank())
+        if (!locked) {
+            ChunkyButton("Check", ::check, Modifier.fillMaxWidth(), enabled = text.isNotBlank())
+            DontKnow { keyboard?.hide(); onAnswer(false) }
+        }
+        if (locked) Spacer(Modifier.height(300.dp))
+    }
+}
+
+/** Where a typed answer goes; its border turns green or red once it is checked. */
+@Composable
+private fun AnswerField(
+    text: String, onChange: (String) -> Unit, hint: String, result: Boolean?, onDone: () -> Unit, modifier: Modifier = Modifier,
+    lines: Int = 1,
+) {
+    val align = if (lines == 1) TextAlign.Center else TextAlign.Start
+    OutlinedTextField(
+        value = text,
+        onValueChange = onChange,
+        modifier = modifier.fillMaxWidth(),
+        singleLine = lines == 1,
+        minLines = lines,
+        textStyle = (if (lines == 1) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge).copy(textAlign = align),
+        placeholder = { Text(hint, modifier = Modifier.fillMaxWidth(), textAlign = align, color = Sefira.TextMuted) },
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { onDone() }),
+        shape = RoundedCornerShape(18.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = when (result) { true -> Sefira.Green; false -> Sefira.Red; null -> MaterialTheme.colorScheme.primary },
+            unfocusedBorderColor = when (result) { true -> Sefira.Green; false -> Sefira.Red; null -> Sefira.Outline },
+        ),
+    )
+}
+
+// ====================================================================== type the word
+
+@Composable
+fun RecallStep(step: Step.Recall, locked: Boolean, onAnswer: (TextKit.Typed) -> Unit) {
+    var text by remember(step.key) { mutableStateOf("") }
+    var checked by remember(step.key) { mutableStateOf<TextKit.Typed?>(null) }
+    val focus = remember { FocusRequester() }
+    val shake = remember(step.key) { ShakeState() }
+    val scope = rememberCoroutineScope()
+    val keyboard = LocalSoftwareKeyboardController.current
+    val word = step.word.word
+
+    LaunchedEffect(step.key) { delay(400); runCatching { focus.requestFocus() } }
+    fun check(result: TextKit.Typed) {
+        if (locked) return
+        keyboard?.hide()
+        checked = result
+        if (result == TextKit.Typed.WRONG) scope.launch { shake.shake() }
+        onAnswer(result)
+    }
+    fun checkText() { if (text.isNotBlank()) check(TextKit.typed(text, word, step.neighbours)) }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).then(StepPadding).imePadding().padding(bottom = 24.dp)) {
+        StepTitle("Which word is this?")
+        Column(Modifier.fillMaxWidth().appear(1).clip(RoundedCornerShape(20.dp)).background(Sefira.Surface).padding(18.dp)) {
+            Pill(step.word.pos, MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.height(10.dp))
+            Text(TextKit.shortDefinition(step.word.definition, 140), style = MaterialTheme.typography.titleLarge.copy(lineHeight = 30.sp))
+            step.gapped?.let {
+                Spacer(Modifier.height(10.dp))
+                Text(it.replace(TextKit.GAP, "____"), style = MaterialTheme.typography.bodyLarge, color = Sefira.TextDim)
+            }
+        }
+        Spacer(Modifier.height(18.dp))
+        Text(
+            "Starts with “${word.first()}”, ${word.length} letters",
+            style = MaterialTheme.typography.bodyMedium, color = Sefira.TextDim, modifier = Modifier.align(Alignment.CenterHorizontally),
+        )
+        Spacer(Modifier.height(10.dp))
+        AnswerField(text, { if (!locked) text = it.take(30) }, "Type the word", checked?.let { it != TextKit.Typed.WRONG }, ::checkText, Modifier.focusRequester(focus).shake(shake).appear(2))
+        if (checked == TextKit.Typed.WRONG && text.isNotBlank()) {
+            Spacer(Modifier.height(10.dp))
+            SpellingDiff(text.trim(), word)
+        }
+        Spacer(Modifier.height(16.dp))
+        if (!locked) {
+            ChunkyButton("Check", ::checkText, Modifier.fillMaxWidth(), enabled = text.isNotBlank())
+            DontKnow { check(TextKit.Typed.WRONG) }
+        } else Spacer(Modifier.height(300.dp))
+    }
+}
+
+// ====================================================================== dictation
+
+@Composable
+fun DictateStep(step: Step.Dictate, locked: Boolean, onAnswer: (Boolean) -> Unit) {
+    val voice = Voice.get(LocalContext.current)
+    val sentence = step.sentence.text
+    var text by remember(step.key) { mutableStateOf("") }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val matches = if (locked) TextKit.matchTyped(sentence, text) else null
+
+    LaunchedEffect(step.key) { delay(400); voice.speak(sentence) }
+    fun check() {
+        if (text.isBlank() || locked) return
+        keyboard?.hide()
+        onAnswer(TextKit.matchTyped(sentence, text).all { it })
+    }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).then(StepPadding).imePadding().padding(bottom = 24.dp)) {
+        StepTitle("Type the sentence you hear")
+        Row(Modifier.fillMaxWidth().appear(1), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            SpeakButton(sentence, size = 88.dp)
+            Spacer(Modifier.width(20.dp))
+            SpeakButton(sentence, size = 60.dp, slow = true, icon = Icons.Rounded.SlowMotionVideo, color = Sefira.Teal)
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "${TextKit.tiles(sentence).size} words. Capitals and full stops don't matter.",
+            style = MaterialTheme.typography.bodySmall, color = Sefira.TextMuted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(18.dp))
+        AnswerField(text, { if (!locked) text = it.take(200) }, "Type here", matches?.all { it }, ::check, Modifier.appear(2), lines = 3)
+        if (matches != null) {
+            Spacer(Modifier.height(14.dp))
+            Text(marked(sentence, matches), style = MaterialTheme.typography.titleLarge.copy(lineHeight = 32.sp))
+            Spacer(Modifier.height(300.dp))
+        } else {
+            Spacer(Modifier.height(16.dp))
+            ChunkyButton("Check", ::check, Modifier.fillMaxWidth(), enabled = text.isNotBlank())
+            DontKnow { keyboard?.hide(); onAnswer(false) }
+        }
+    }
+}
+
+/** The sentence with every word green where it was right and [missed] where it wasn't. */
+@Composable
+private fun marked(sentence: String, matches: List<Boolean>?, missed: Color = Sefira.Red) = buildAnnotatedString {
+    TextKit.tiles(sentence).forEachIndexed { i, tile ->
+        if (i > 0) append(" ")
+        val color = when (matches?.getOrNull(i)) { true -> Sefira.Green; false -> missed; null -> Sefira.Text }
+        withStyle(SpanStyle(color = color)) { append(tile) }
+    }
+}
+
+// ====================================================================== similar sounds
+
+@Composable
+fun SoundStep(step: Step.Sound, locked: Boolean, onAnswer: (Boolean) -> Unit) {
+    val voice = Voice.get(LocalContext.current)
+    var picked by remember(step.key) { mutableStateOf<String?>(null) }
+    LaunchedEffect(step.key) { delay(400); voice.speak(step.said) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).then(StepPadding).padding(bottom = 320.dp)) {
+        StepTitle("Which word do you hear?")
+        Row(Modifier.fillMaxWidth().appear(1), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            SpeakButton(step.said, size = 96.dp)
+            Spacer(Modifier.width(20.dp))
+            SpeakButton(step.said, size = 64.dp, slow = true, icon = Icons.Rounded.SlowMotionVideo, color = Sefira.Teal)
+        }
+        Spacer(Modifier.height(28.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            listOf(step.pair.a to step.pair.ipaA, step.pair.b to step.pair.ipaB).forEachIndexed { i, (word, ipa) ->
+                val state = when {
+                    !locked -> OptionState.IDLE
+                    word == step.said -> OptionState.RIGHT
+                    word == picked -> OptionState.WRONG
+                    else -> OptionState.DIM
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OptionButton(if (locked) "$word   /$ipa/" else word, i, state, enabled = !locked, modifier = Modifier.weight(1f).appear(i + 2)) {
+                        picked = word
+                        onAnswer(word == step.said)
+                    }
+                    // Only afterwards: comparing them before would give it away.
+                    if (locked) SpeakButton(word, Modifier.padding(start = 10.dp))
+                }
+            }
+        }
+        if (!locked) DontKnow { onAnswer(false) }
+    }
+}
+
+// ====================================================================== record and compare
+
+@Composable
+fun ShadowStep(step: Step.Shadow, locked: Boolean, onSkip: () -> Unit, onAnswer: (Boolean) -> Unit) {
+    val context = LocalContext.current
+    val voice = Voice.get(context)
+    val recorder = remember(step.key) { Recorder(context) }
+    val state by recorder.state.collectAsState()
+    var permission by remember { mutableStateOf(MicPermission.check(context)) }
+    val askPermission = MicPermission.rememberRequest { permission = it; if (it) recorder.record() }
+    val recording = state == Recorder.State.RECORDING
+    var loud by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(step.key) { delay(400); voice.speak(step.sentence.text) }
+    LaunchedEffect(recording) {
+        while (recording) { loud = recorder.loudness(); delay(80) }
+        loud = 0f
+    }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle, step.key) {
+        val obs = LifecycleEventObserver { _, e ->
+            if (e == Lifecycle.Event.ON_PAUSE) { if (recorder.state.value == Recorder.State.RECORDING) recorder.finish() else recorder.stopPlaying() }
+        }
+        lifecycle.addObserver(obs)
+        onDispose { lifecycle.removeObserver(obs); recorder.release() }
+    }
+    val hasTake = state == Recorder.State.READY || state == Recorder.State.PLAYING
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).then(StepPadding).padding(bottom = 260.dp)) {
+        StepTitle("Say it like this")
+        Column(Modifier.fillMaxWidth().appear(1).clip(RoundedCornerShape(20.dp)).background(Sefira.Surface).padding(18.dp)) {
+            Text(step.sentence.text, style = MaterialTheme.typography.headlineSmall.copy(lineHeight = 34.sp))
+            Spacer(Modifier.height(14.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SpeakButton(step.sentence.text, size = 44.dp)
+                Spacer(Modifier.width(10.dp))
+                SpeakButton(step.sentence.text, size = 44.dp, slow = true, icon = Icons.Rounded.SlowMotionVideo, color = Sefira.Teal)
+                Spacer(Modifier.width(12.dp))
+                Text("The phone's voice", style = MaterialTheme.typography.bodySmall, color = Sefira.TextMuted)
+            }
+            if (hasTake) {
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(44.dp).clip(CircleShape).background(Sefira.Pink.copy(alpha = if (state == Recorder.State.PLAYING) 0.36f else 0.18f))
+                            .pressable({ voice.stop(); if (state == Recorder.State.PLAYING) recorder.stopPlaying() else recorder.play() }, pressedScale = 0.88f),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            if (state == Recorder.State.PLAYING) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
+                            if (state == Recorder.State.PLAYING) "Stop your recording" else "Play your recording", tint = Sefira.Pink,
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Text("You", style = MaterialTheme.typography.bodySmall, color = Sefira.TextMuted)
+                }
+            }
+        }
+        Spacer(Modifier.height(32.dp))
+        MicButton(recording, loud, if (recording) "Stop recording" else "Record") {
+            when {
+                locked -> Unit
+                recording -> recorder.finish()
+                !permission -> askPermission()
+                else -> { voice.stop(); recorder.record() }
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        Text(
+            when (state) {
+                Recorder.State.EMPTY -> if (permission) "Listen, then tap the mic and copy it" else "Tap the mic. Your recording stays on this phone."
+                Recorder.State.RECORDING -> "Recording… tap again when you're done"
+                Recorder.State.READY, Recorder.State.PLAYING -> "Play both. Do they sound the same?"
+                Recorder.State.FAILED -> "Nothing was recorded. Tap the mic and try again."
+            },
+            style = MaterialTheme.typography.bodyMedium, color = if (state == Recorder.State.FAILED) Sefira.Amber else Sefira.TextDim,
+            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+        )
+        if (!locked) {
+            if (hasTake) {
+                Spacer(Modifier.height(20.dp))
+                ChunkyButton("Sounds the same", { recorder.stopPlaying(); onAnswer(true) }, Modifier.fillMaxWidth(), color = Sefira.Green)
+                Spacer(Modifier.height(10.dp))
+                ChunkyButton("Not yet", { recorder.stopPlaying(); onAnswer(false) }, Modifier.fillMaxWidth(), color = Sefira.SurfaceHighest)
+            }
+            TextButton(onClick = onSkip, modifier = Modifier.padding(top = 8.dp).align(Alignment.CenterHorizontally)) {
+                Text("Can't record now, skip", color = Sefira.TextMuted)
+            }
+        }
+    }
+}
+
+/** The big microphone; its rings follow how [loud] the learner is. */
+@Composable
+private fun MicButton(on: Boolean, loud: Float, label: String, onClick: () -> Unit) {
+    val ring by animateFloatAsState(if (on) loud else 0f, spring(stiffness = Spring.StiffnessMediumLow), label = "mic")
+    val color = if (on) Sefira.Red else MaterialTheme.colorScheme.primary
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .size(112.dp)
+                .drawBehind {
+                    drawCircle(color.copy(alpha = 0.18f), radius = size.minDimension / 2 * (1f + ring * 0.45f))
+                    drawCircle(color.copy(alpha = 0.10f), radius = size.minDimension / 2 * (1f + ring * 0.85f))
+                }
+                .clip(CircleShape)
+                .background(color)
+                .pressable(onClick, pressedScale = 0.9f),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Rounded.Mic, label, tint = Sefira.Bg, modifier = Modifier.size(48.dp))
+        }
     }
 }
 
@@ -440,7 +733,7 @@ fun BuildStep(step: Step.Build, locked: Boolean, onAnswer: (Boolean) -> Unit) {
     val placed = remember(step.key) { mutableStateListOf<Int>() }
     val shake = remember(step.key) { ShakeState() }
     val scope = rememberCoroutineScope()
-    val target = TextKit.tiles(step.sentence)
+    val target = TextKit.tiles(step.sentence.text)
     val built = placed.map { step.shuffled[it] }
     val result = if (locked) built == target else null
 
@@ -499,7 +792,8 @@ fun BuildStep(step: Step.Build, locked: Boolean, onAnswer: (Boolean) -> Unit) {
                 if (!ok) scope.launch { shake.shake() }
                 onAnswer(ok)
             }, Modifier.fillMaxWidth(), enabled = placed.size == step.shuffled.size)
-        }
+            DontKnow { onAnswer(false) }
+        } else Spacer(Modifier.height(260.dp))
     }
 }
 
@@ -520,13 +814,14 @@ private fun Tile(text: String, color: Color, modifier: Modifier = Modifier, enab
 // ====================================================================== speaking
 
 @Composable
-fun SpeakStep(step: Step.Speak, locked: Boolean, onSkip: () -> Unit, onAnswer: (Boolean, String?) -> Unit) {
+fun SpeakStep(step: Step.Speak, accent: Accent, locked: Boolean, onSkip: () -> Unit, onAnswer: (Boolean, String?) -> Unit) {
     val context = LocalContext.current
+    val sentence = step.sentence.text
     val listener = remember(step.key) { Listener(context) }
     val hearing by listener.state.collectAsState()
     val level by listener.level.collectAsState()
     var permission by remember { mutableStateOf(MicPermission.check(context)) }
-    val askPermission = MicPermission.rememberRequest { permission = it; if (it) listener.start() }
+    val askPermission = MicPermission.rememberRequest { permission = it; if (it) listener.start(accent) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle, step.key) {
         val obs = LifecycleEventObserver { _, e ->
@@ -544,7 +839,7 @@ fun SpeakStep(step: Step.Speak, locked: Boolean, onSkip: () -> Unit, onAnswer: (
         is Hearing.Partial -> h.text
         else -> null
     }
-    val matches = heardText?.let { TextKit.matchSpoken(step.sentence, it) }
+    val matches = heardText?.let { TextKit.matchSpoken(sentence, it) }
     val score = matches?.let { m -> if (m.isEmpty()) 0f else m.count { it }.toFloat() / m.size } ?: 0f
 
     LaunchedEffect(hearing) {
@@ -558,53 +853,27 @@ fun SpeakStep(step: Step.Speak, locked: Boolean, onSkip: () -> Unit, onAnswer: (
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).then(StepPadding).padding(bottom = 260.dp)) {
         StepTitle("Read this aloud")
         Column(Modifier.fillMaxWidth().appear(1).clip(RoundedCornerShape(20.dp)).background(Sefira.Surface).padding(18.dp)) {
-            val words = TextKit.tiles(step.sentence)
-            val annotated = buildAnnotatedString {
-                words.forEachIndexed { i, w ->
-                    val color = when (matches?.getOrNull(i)) {
-                        true -> Sefira.Green
-                        false -> if (hearing is Hearing.Heard) Sefira.Red else Sefira.Text
-                        null -> Sefira.Text
-                    }
-                    withStyle(SpanStyle(color = color)) { append(w) }
-                    if (i < words.lastIndex) append(" ")
-                }
-            }
-            Text(annotated, style = MaterialTheme.typography.headlineSmall.copy(lineHeight = 34.sp))
+            Text(
+                marked(sentence, matches, missed = if (hearing is Hearing.Heard) Sefira.Red else Sefira.Text),
+                style = MaterialTheme.typography.headlineSmall.copy(lineHeight = 34.sp),
+            )
             Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SpeakButton(step.sentence, size = 40.dp)
+                SpeakButton(sentence, size = 40.dp)
                 Spacer(Modifier.width(10.dp))
-                SpeakButton(step.sentence, size = 40.dp, slow = true, icon = Icons.Rounded.SlowMotionVideo, color = Sefira.Teal)
+                SpeakButton(sentence, size = 40.dp, slow = true, icon = Icons.Rounded.SlowMotionVideo, color = Sefira.Teal)
                 Spacer(Modifier.width(12.dp))
                 Text("Listen first", style = MaterialTheme.typography.bodySmall, color = Sefira.TextMuted)
             }
         }
         Spacer(Modifier.height(36.dp))
         val listening = hearing is Hearing.Listening || hearing is Hearing.Partial
-        val ring by animateFloatAsState(if (listening) level else 0f, spring(stiffness = Spring.StiffnessMediumLow), label = "mic")
-        val micColor = if (listening) Sefira.Red else MaterialTheme.colorScheme.primary
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Box(
-                Modifier
-                    .size(112.dp)
-                    .drawBehind {
-                        drawCircle(micColor.copy(alpha = 0.18f), radius = size.minDimension / 2 * (1f + ring * 0.45f))
-                        drawCircle(micColor.copy(alpha = 0.10f), radius = size.minDimension / 2 * (1f + ring * 0.85f))
-                    }
-                    .clip(CircleShape)
-                    .background(micColor)
-                    .pressable({
-                        when {
-                            locked -> Unit
-                            listening -> listener.stop().also { listener.reset() }
-                            !permission -> askPermission()
-                            else -> listener.start()
-                        }
-                    }, pressedScale = 0.9f),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Rounded.Mic, "Speak", tint = Sefira.Bg, modifier = Modifier.size(48.dp))
+        MicButton(listening, level, "Speak") {
+            when {
+                locked -> Unit
+                listening -> listener.stop().also { listener.reset() }
+                !permission -> askPermission()
+                else -> listener.start(accent)
             }
         }
         Spacer(Modifier.height(14.dp))

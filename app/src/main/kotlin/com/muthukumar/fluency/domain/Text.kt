@@ -3,6 +3,8 @@ package com.muthukumar.fluency.domain
 /** Text helpers for exercises. Pure functions so they can be unit-tested. */
 object TextKit {
     const val GAP = "___"
+    /** The option for "no word belongs in the gap". */
+    const val NO_WORD = "—"
 
     /**
      * Replaces the first whole-word occurrence of [word] in [sentence] with a gap.
@@ -15,6 +17,13 @@ object TextKit {
         return sentence.substring(0, m.range.first) + GAP + sentence.substring(m.range.last + 1)
     }
 
+    /** [prompt] with [answer] in its gap; "—" means nothing belongs there. */
+    fun fill(prompt: String, answer: String): String {
+        if (answer != NO_WORD) return prompt.replace(GAP, answer)
+        return prompt.replace(GAP, "").replace(Regex(" {2,}"), " ").replace(Regex(" ([.,?!])"), "$1").trim()
+            .replaceFirstChar { it.uppercase() }
+    }
+
     /** Lower-case words without punctuation: "Don't stop!" → [don't, stop]. */
     fun words(text: String): List<String> =
         Regex("[A-Za-z0-9']+").findAll(text.replace('’', '\'')).map { it.value.lowercase().trim('\'') }
@@ -24,12 +33,24 @@ object TextKit {
     fun tiles(sentence: String): List<String> = sentence.trim().split(Regex("\\s+"))
 
     /**
-     * Which words of [target] were heard in [heard], aligned in order (longest common
-     * subsequence), so one misrecognised word doesn't fail the whole sentence.
+     * Which of the [tiles] of [target] were heard in [heard], so one misrecognised word doesn't fail the whole
+     * sentence. "I'm" and "I am" sound right either way, and so do "2" and "two".
      */
-    fun matchSpoken(target: String, heard: String): List<Boolean> {
-        val t = words(target).map(::normalizeSpoken)
-        val h = words(heard).map(::normalizeSpoken)
+    fun matchSpoken(target: String, heard: String): List<Boolean> = matchTiles(target, heard) { w -> words(w).flatMap(::spoken) }
+
+    /** Which of the [tiles] of [target] were typed in [typed], ignoring capitals and punctuation. */
+    fun matchTyped(target: String, typed: String): List<Boolean> = matchTiles(target, typed, ::words)
+
+    private fun matchTiles(target: String, said: String, split: (String) -> List<String>): List<Boolean> {
+        val parts = tiles(target).map(split)
+        val hits = align(parts.flatten(), split(said))
+        var from = 0
+        // A tile such as "well-known" is several words, and a lone dash is none.
+        return parts.map { p -> hits.subList(from, from + p.size).all { it }.also { from += p.size } }
+    }
+
+    /** Which words of [t] are in [h] in the same order (longest common subsequence). */
+    private fun align(t: List<String>, h: List<String>): List<Boolean> {
         val dp = Array(t.size + 1) { IntArray(h.size + 1) }
         for (i in t.indices.reversed()) for (j in h.indices.reversed()) {
             dp[i][j] = if (t[i] == h[j]) dp[i + 1][j + 1] + 1 else maxOf(dp[i + 1][j], dp[i][j + 1])
@@ -52,18 +73,40 @@ object TextKit {
         "6" to "six", "7" to "seven", "8" to "eight", "9" to "nine", "10" to "ten",
     )
 
-    private fun normalizeSpoken(w: String): String {
-        val n = NUMBERS[w] ?: w
-        return when (n) {
-            "ok", "okay" -> "okay"
-            "mr" -> "mister"
-            "mrs" -> "missus"
-            else -> n
-        }
+    /** A word as it is said, written out: contractions become the words they stand for. */
+    private fun spoken(w: String): List<String> = when (w) {
+        "ok" -> listOf("okay")
+        "mr" -> listOf("mister")
+        "mrs" -> listOf("missus")
+        "can't", "cannot" -> listOf("can", "not")
+        "won't" -> listOf("will", "not")
+        "let's" -> listOf("let", "us")
+        "gonna" -> listOf("going", "to")
+        "wanna" -> listOf("want", "to")
+        else -> SHORT.firstNotNullOfOrNull { (end, full) -> if (w.endsWith(end) && w.length > end.length) listOf(w.dropLast(end.length), full) else null }
+            ?: if (w.endsWith("'s") && w.dropLast(2) in BEFORE_IS) listOf(w.dropLast(2), "is") else listOf(NUMBERS[w] ?: w)
     }
+
+    private val SHORT = listOf("n't" to "not", "'m" to "am", "'re" to "are", "'ve" to "have", "'ll" to "will", "'d" to "would")
+    /** Words after which 's is "is"; anywhere else it says whose. */
+    private val BEFORE_IS = setOf("he", "she", "it", "that", "there", "here", "what", "where", "who", "how", "when")
 
     /** Spelling check ignoring case and surrounding spaces. */
     fun sameSpelling(a: String, b: String) = a.trim().equals(b.trim(), ignoreCase = true)
+
+    /** How a typed word compares with the one that was asked for. */
+    enum class Typed { RIGHT, TYPO, WRONG }
+
+    /** One slipped letter in a longer word is a typo, unless it makes another real word (one of [neighbours]). */
+    fun typed(text: String, word: String, neighbours: Set<String>): Typed {
+        val t = text.trim().lowercase()
+        val w = word.lowercase()
+        return when {
+            t == w -> Typed.RIGHT
+            w.length >= 5 && t !in neighbours && Spelling.distance(t, w, max = 1) != null -> Typed.TYPO
+            else -> Typed.WRONG
+        }
+    }
 
     /** Short, display-friendly definition: first clause, capitalised. */
     fun shortDefinition(def: String, max: Int = 90): String {

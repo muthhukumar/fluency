@@ -1,0 +1,177 @@
+# Idioms, easy to hard: phrase | level 1-6 | meaning | example sentence
+# Use the phrase in the example exactly as listed where you can: then the app can also ask it as a gap.
+a piece of cake | 2 | something very easy to do | The exam was a piece of cake — I finished in twenty minutes.
+call it a day | 2 | to stop working for the day | It's eight o'clock — let's call it a day.
+hang in there | 2 | to keep going in a difficult situation | Hang in there — the hardest part is almost over.
+no pain, no gain | 2 | you must work hard or suffer to achieve something | My legs hurt after the run, but no pain, no gain.
+time flies | 2 | time passes very quickly | Time flies when you're having fun.
+better late than never | 2 | it is better to do something late than not at all | He finally replied to my email — better late than never.
+make up your mind | 2 | decide | Make up your mind: tea or coffee?
+at the last minute | 2 | just before it is too late | He always packs at the last minute.
+all of a sudden | 2 | quickly and without warning | All of a sudden, the lights went out.
+give it a shot | 2 | try something | I've never cooked fish, but I'll give it a shot.
+break the ice | 3 | to say or do something that makes people feel relaxed when they first meet | He told a funny story to break the ice at the meeting.
+once in a blue moon | 3 | very rarely | I only eat fast food once in a blue moon.
+under the weather | 3 | feeling slightly ill | I'm a bit under the weather today, so I'll work from home.
+cost an arm and a leg | 3 | to be very expensive | That new phone costs an arm and a leg.
+let the cat out of the bag | 3 | to reveal a secret by mistake | She let the cat out of the bag about the surprise party.
+get out of hand | 3 | to become difficult to control | The party got out of hand after midnight.
+in the same boat | 3 | in the same difficult situation as others | Don't worry about the delay; we're all in the same boat.
+keep an eye on | 3 | to watch or look after something carefully | Can you keep an eye on my bag for a minute?
+miss the boat | 3 | to lose an opportunity by being too slow | Tickets sold out in an hour, and I missed the boat.
+on the ball | 3 | quick to understand and react; alert | Our new manager is really on the ball.
+pull someone's leg | 3 | to joke with someone by telling them something untrue | Relax, I'm just pulling your leg.
+speak of the devil | 3 | said when the person you are talking about appears | Speak of the devil — here comes Ravi now.
+the last straw | 3 | the final problem that makes a situation unbearable | Being late again was the last straw, so she complained.
+through thick and thin | 3 | in good times and bad times | My friends have supported me through thick and thin.
+to be on cloud nine | 3 | to be extremely happy | She's been on cloud nine since she got the job.
+back to square one | 3 | back to the beginning after a failed attempt | The design was rejected, so we're back to square one.
+come rain or shine | 3 | whatever happens | I go for a walk every morning, come rain or shine.
+get the hang of | 3 | to learn how to do something | Driving is hard at first, but you'll get the hang of it.
+from scratch | 3 | from the very beginning, using nothing made before | She baked the cake from scratch.
+out of the question | 3 | not possible or not allowed | A holiday this month is out of the question.
+take it or leave it | 3 | accept the offer as it is or get nothing | That's my final price, take it or leave it.
+get on someone's nerves | 3 | annoy someone | His loud music is starting to get on my nerves.
+lose track of time | 3 | not notice how late it is | I was reading and began to lose track of time.
+lose your temper | 3 | become angry suddenly | Try not to lose your temper with the children.
+over the moon | 3 | very happy | She was over the moon when she passed.
+hit the nail on the head | 4 | to describe exactly what is causing a problem or situation | You hit the nail on the head — the real issue is poor planning.
+the ball is in your court | 4 | it is your turn to make a decision or take action | I've made my offer; now the ball is in your court.
+beat around the bush | 4 | to avoid talking about the main topic directly | Stop beating around the bush and tell me what happened.
+bite off more than you can chew | 4 | to take on more work than you can manage | I bit off more than I could chew by agreeing to three projects.
+cut corners | 4 | to do something badly or cheaply to save time or money | Don't cut corners on safety checks.
+a blessing in disguise | 4 | something that seems bad at first but turns out to be good | Losing that job was a blessing in disguise.
+add fuel to the fire | 4 | to make a bad situation worse | Shouting back will only add fuel to the fire.
+barking up the wrong tree | 4 | looking for something in the wrong place or blaming the wrong person | If you think I took your pen, you're barking up the wrong tree.
+burn the midnight oil | 4 | to work or study late into the night | I burned the midnight oil to finish the report.
+by the skin of your teeth | 4 | only just; by a very small margin | We caught the train by the skin of our teeth.
+cross that bridge when you come to it | 4 | deal with a problem only when it actually happens | What if it fails? We'll cross that bridge when we come to it.
+cry over spilt milk | 4 | to be upset about something that cannot be changed | The deal is gone; there's no use crying over spilt milk.
+every cloud has a silver lining | 4 | something good can come from every bad situation | I missed my flight, but every cloud has a silver lining — I met an old friend at the airport.
+give someone the benefit of the doubt | 4 | to believe someone even though you are not sure | I'll give him the benefit of the doubt this time.
+go the extra mile | 4 | to make more effort than is expected | Good teachers always go the extra mile for their students.
+hit the books | 4 | to study hard | Exams are next week, so I need to hit the books.
+hit the sack | 4 | to go to bed | I'm exhausted — I'm going to hit the sack.
+it's not rocket science | 4 | it is not difficult to understand | Just follow the steps; it's not rocket science.
+jump on the bandwagon | 4 | to join something because it is popular | Everyone jumped on the bandwagon and bought electric scooters.
+keep your chin up | 4 | to stay cheerful in a difficult situation | Keep your chin up; things will get better.
+kill two birds with one stone | 4 | to achieve two things with one action | I walked to the market and killed two birds with one stone — exercise and shopping.
+leave no stone unturned | 4 | to try every possible way to find or achieve something | The police left no stone unturned in the search.
+make a long story short | 4 | to tell something briefly | To make a long story short, we got lost and arrived late.
+on the fence | 4 | undecided | I'm still on the fence about moving to Bangalore.
+out of the blue | 4 | suddenly and unexpectedly | An old classmate called me out of the blue.
+play it by ear | 4 | to decide what to do as things happen, without a plan | Let's not book anything; we'll play it by ear.
+put all your eggs in one basket | 4 | to depend completely on one plan or thing | Apply to several companies — don't put all your eggs in one basket.
+rule of thumb | 4 | a practical, general guideline | As a rule of thumb, save twenty percent of your salary.
+see eye to eye | 4 | to agree with someone | My brother and I don't always see eye to eye.
+sit on the fence | 4 | to avoid choosing a side | You can't sit on the fence forever; pick one.
+spill the beans | 4 | to tell a secret | Come on, spill the beans — who's getting married?
+take it with a grain of salt | 4 | to not completely believe something | Take online reviews with a grain of salt.
+the best of both worlds | 4 | a situation with the advantages of two different things | Working from home two days a week gives me the best of both worlds.
+throw in the towel | 4 | to give up | After five failed attempts, he threw in the towel.
+up in the air | 4 | not yet decided | Our holiday plans are still up in the air.
+when pigs fly | 4 | never; something that will never happen | He'll clean his room when pigs fly.
+you can say that again | 4 | I completely agree | "It's so hot today." "You can say that again!"
+actions speak louder than words | 4 | what you do matters more than what you say | Don't just promise — actions speak louder than words.
+a penny for your thoughts | 4 | a way of asking what someone is thinking | You look worried. A penny for your thoughts?
+break a leg | 4 | good luck (often said before a performance) | Break a leg in your interview tomorrow!
+get cold feet | 4 | to become nervous and unsure before something important | He got cold feet before his speech.
+go back to the drawing board | 4 | to start planning again because the first plan failed | The app crashed in testing, so it's back to the drawing board.
+in hot water | 4 | in trouble | He's in hot water for missing the deadline.
+learn the ropes | 4 | to learn how to do a job | It took me a month to learn the ropes at my new office.
+let off steam | 4 | to release strong feelings or energy | I go to the gym to let off steam after work.
+make ends meet | 4 | to have just enough money to pay for things you need | They work two jobs to make ends meet.
+on thin ice | 4 | in a risky situation where you could get into trouble | You're on thin ice — one more mistake and you're out.
+pay through the nose | 4 | to pay too much for something | We paid through the nose for tickets on the last day.
+rain on someone's parade | 4 | to spoil someone's plans or happiness | I hate to rain on your parade, but the venue is closed.
+ring a bell | 4 | to sound familiar | His name rings a bell, but I can't remember where we met.
+sleep on it | 4 | to wait until the next day before making a decision | Don't decide now — sleep on it.
+steal the show | 4 | to get the most attention or praise | The little girl's dance stole the show.
+take a rain check | 4 | to decline an offer now but suggest doing it later | I can't come tonight — can I take a rain check?
+the elephant in the room | 4 | an obvious problem that no one wants to talk about | Nobody mentioned the budget cuts, the elephant in the room.
+think outside the box | 4 | to think creatively and differently | We need to think outside the box to solve this.
+tie the knot | 4 | to get married | They're tying the knot in December.
+a dime a dozen | 4 | very common and of little value | Cheap earphones are a dime a dozen.
+bite the bullet | 4 | to do something difficult that you have been avoiding | I bit the bullet and booked the dentist appointment.
+down to earth | 4 | practical, realistic and friendly | Despite being famous, she's very down to earth.
+easier said than done | 4 | more difficult to do than to talk about | Waking up at five every day is easier said than done.
+face the music | 4 | to accept the consequences of your actions | He broke the window and had to face the music.
+get the ball rolling | 4 | to start something | Let's get the ball rolling with a quick introduction.
+have a lot on your plate | 4 | to have many things to deal with | I can't help this week; I have a lot on my plate.
+in a nutshell | 4 | in a few words; briefly | In a nutshell, the plan is to cut costs and grow sales.
+keep in touch | 4 | to continue to communicate with someone | Let's keep in touch after graduation.
+a far cry from | 4 | very different from | This small flat is a far cry from our old house.
+by and large | 4 | generally; on the whole | By and large, the trip went well.
+go with the flow | 4 | to accept things as they happen without resisting | On holiday, I just go with the flow.
+in the long run | 4 | over a long period of time; eventually | Learning to cook saves money in the long run.
+off the top of my head | 4 | without thinking carefully or checking | Off the top of my head, I'd say about fifty people came.
+on the same page | 4 | having the same understanding | Let's review the plan so we're all on the same page.
+the tip of the iceberg | 4 | a small, visible part of a much bigger problem | These complaints are just the tip of the iceberg.
+touch base | 4 | to briefly contact someone | Let's touch base on Monday about the project.
+word of mouth | 4 | information passed from person to person by talking | The restaurant became popular through word of mouth.
+a storm in a teacup | 4 | a lot of anger or worry about something unimportant | The argument was just a storm in a teacup.
+all ears | 4 | listening eagerly and carefully | Tell me your idea — I'm all ears.
+a drop in the ocean | 4 | a very small amount compared to what is needed | My donation is a drop in the ocean, but it helps.
+get your act together | 4 | to start organising yourself and behaving responsibly | You need to get your act together before the exams.
+keep something under wraps | 4 | to keep something secret | The new product is being kept under wraps until launch.
+the icing on the cake | 4 | something that makes a good situation even better | We won the match, and the free dinner was the icing on the cake.
+pull yourself together | 4 | calm down and control your feelings | Pull yourself together; the interview starts in a minute.
+turn a blind eye | 4 | pretend not to notice something wrong | The guards turn a blind eye when children climb the wall.
+wrap your head around | 4 | manage to understand something difficult | I can't wrap my head around these tax rules.
+back to the drawing board | 4 | start again because the plan failed | The bridge design was rejected, so it's back to the drawing board.
+bend over backwards | 4 | try very hard to help someone | The staff bend over backwards to please guests.
+blow off steam | 4 | do something active to get rid of stress | After exams, students play football to blow off steam.
+bring to the table | 4 | offer something useful to a group | What skills can you bring to the table?
+by word of mouth | 4 | through people telling each other | The café has no adverts; it grew by word of mouth.
+caught red-handed | 4 | found while doing something wrong | The boy was caught red-handed with the stolen sweets.
+clear the air | 4 | talk openly to end bad feelings | We had a long talk to clear the air.
+jump to conclusions | 4 | decide too quickly, without the facts | Don't jump to conclusions; ask her what happened.
+know the ropes | 4 | understand how a job or place works | Ask Meena; she has been here for years and she must know the ropes.
+learn the hard way | 4 | learn from a bad experience | I had to learn the hard way that cheap tyres are dangerous.
+neck and neck | 4 | exactly level in a race or contest | The two runners were neck and neck at the finish.
+set in stone | 4 | impossible to change | The date isn't set in stone; we can move it.
+turn over a new leaf | 4 | start behaving better | After prison he promised to turn over a new leaf.
+hold your horses | 4 | wait and be patient | Hold your horses! We haven't finished counting.
+few and far between | 5 | rare | Good bookshops are few and far between these days.
+hit a nerve | 5 | upset someone by mentioning a painful subject | My question about his brother seemed to hit a nerve.
+read between the lines | 5 | understand what is meant but not said | Read between the lines: she isn't happy there.
+rock the boat | 5 | cause trouble in a calm situation | Things are going well, so don't rock the boat.
+second to none | 5 | the best | The food at this hotel is second to none.
+skate on thin ice | 5 | take a dangerous risk | You skate on thin ice when you lie to a judge.
+stick to your guns | 5 | refuse to change your opinion | They offered her less money, but she decided to stick to her guns.
+take with a pinch of salt | 5 | not completely believe something | Take what he says with a pinch of salt.
+touch and go | 5 | uncertain, with a real risk of failure | It was touch and go, but the patient survived.
+wear your heart on your sleeve | 5 | show your feelings openly | You always know how she feels, because people like her wear their heart on their sleeve.
+a bitter pill to swallow | 5 | an unpleasant fact you must accept | Losing to a younger player was a bitter pill to swallow.
+a double-edged sword | 5 | something with both good and bad effects | Fame is a double-edged sword.
+a level playing field | 5 | a situation that is fair to everyone | Small shops want a level playing field with the big chains.
+a slap in the face | 5 | an insult or bad surprise | After ten years' work, the tiny pay rise was a slap in the face.
+at the drop of a hat | 5 | immediately, without needing a reason | He'd fly to Goa at the drop of a hat.
+burn your bridges | 5 | destroy a relationship you may need later | Leave the company politely; don't burn your bridges.
+cut to the chase | 5 | get to the important part | We're short of time, so let me cut to the chase.
+draw a blank | 5 | fail to remember or find something | I tried to recall his name, but I could only draw a blank.
+fall on deaf ears | 5 | be ignored | Our warnings seem to fall on deaf ears.
+get wind of | 5 | hear about something secret | If the papers get wind of this, we're finished.
+in the nick of time | 5 | just before it is too late | The ambulance arrived in the nick of time.
+keep someone at arm's length | 5 | avoid becoming too friendly with someone | She tends to keep new colleagues at arm's length.
+let sleeping dogs lie | 5 | avoid talking about an old problem | Don't mention the money; let sleeping dogs lie.
+live from hand to mouth | 5 | have only enough money for daily needs | Many families here live from hand to mouth.
+move the goalposts | 5 | unfairly change the rules during a process | Each time we agree, they move the goalposts.
+nip it in the bud | 5 | stop a problem at an early stage | His lying is getting worse, so nip it in the bud.
+on the back burner | 5 | given less attention for now | The new website is on the back burner until spring.
+pass the buck | 5 | give responsibility or blame to someone else | It's your mistake, so don't pass the buck.
+pull the plug | 5 | stop something from continuing | The bank decided to pull the plug on the project.
+save face | 5 | avoid being embarrassed | He resigned to save face.
+the lesser of two evils | 5 | the less bad of two bad choices | Neither plan was good, so we chose the lesser of two evils.
+walk on eggshells | 5 | be very careful not to upset someone | We all walk on eggshells when he's in a bad mood.
+at the end of your tether | 6 | with no patience or strength left | With three sick children, she was at the end of her tether.
+flog a dead horse | 6 | waste effort on something with no chance | Asking him again is trying to flog a dead horse.
+go against the grain | 6 | be the opposite of what feels natural | It may go against the grain, but you must say no sometimes.
+have an axe to grind | 6 | have a private reason for your opinion | I have no axe to grind; I just want the truth.
+par for the course | 6 | normal, what you would expect | Delays are par for the course on this route.
+preach to the converted | 6 | argue for something people already believe | Telling doctors that smoking is bad is to preach to the converted.
+put the cart before the horse | 6 | do things in the wrong order | Choosing curtains before buying the house is to put the cart before the horse.
+rest on your laurels | 6 | stop trying because of past success | The champions can't rest on their laurels this season.
+steal someone's thunder | 6 | take the attention someone else deserves | She didn't announce her news, so as not to steal her sister's thunder.
+the writing is on the wall | 6 | there are clear signs of coming failure | Sales have halved; the writing is on the wall.
+throw caution to the wind | 6 | take a risk without worrying | They decided to throw caution to the wind and sail anyway.

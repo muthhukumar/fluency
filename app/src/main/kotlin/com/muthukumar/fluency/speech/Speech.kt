@@ -2,6 +2,8 @@ package com.muthukumar.fluency.speech
 
 import android.content.Context
 import android.content.Intent
+import android.media.MediaPlayer
+import android.media.MediaRecorder
 import android.os.Build
 import android.os.Bundle
 import android.speech.RecognitionListener
@@ -13,6 +15,7 @@ import com.muthukumar.fluency.data.Accent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.io.File
 import java.util.Locale
 
 /**
@@ -52,8 +55,7 @@ class Voice private constructor(context: Context) {
     }
 
     private fun applyLanguage() {
-        val locale = if (accent == Accent.UK) Locale.UK else Locale.US
-        val result = tts.setLanguage(locale)
+        val result = tts.setLanguage(Locale.forLanguageTag(accent.tag))
         if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
             tts.setLanguage(Locale.ENGLISH)
         }
@@ -114,7 +116,10 @@ class Listener(private val context: Context) {
         get() = SpeechRecognizer.isRecognitionAvailable(context) ||
             (Build.VERSION.SDK_INT >= 33 && SpeechRecognizer.isOnDeviceRecognitionAvailable(context))
 
-    fun start() {
+    /** Listens for English spoken as in [accent], or American when the phone doesn't have that one. */
+    fun start(accent: Accent) = start(accent.tag)
+
+    private fun start(language: String) {
         stop()
         val onDevice = Build.VERSION.SDK_INT >= 33 && SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
         val r = if (onDevice && Build.VERSION.SDK_INT >= 33) SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
@@ -128,13 +133,15 @@ class Listener(private val context: Context) {
             override fun onEndOfSpeech() { level.value = 0f }
             override fun onError(error: Int) {
                 level.value = 0f
+                val missing = Build.VERSION.SDK_INT >= 33 &&
+                    (error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE)
+                if (missing && language != Accent.US.tag) return start(Accent.US.tag)
                 _state.value = Hearing.Failed(
                     when (error) {
                         SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "I didn't catch that. Tap the mic and try again."
                         SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Microphone permission is needed."
-                        SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_SERVER ->
-                            "Offline speech isn't installed. Download English (offline) in your phone's voice typing settings."
-                        else -> "Speech recognition isn't available right now."
+                        SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_SERVER -> OFFLINE_MISSING
+                        else -> if (missing) OFFLINE_MISSING else "Speech recognition isn't available right now."
                     }
                 )
             }
@@ -150,7 +157,7 @@ class Listener(private val context: Context) {
         })
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-US")
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
             .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
@@ -169,5 +176,75 @@ class Listener(private val context: Context) {
         recognizer?.let { runCatching { it.cancel(); it.destroy() } }
         recognizer = null
         level.value = 0f
+    }
+
+    private companion object {
+        const val OFFLINE_MISSING = "Offline speech isn't installed. Download English (offline) in your phone's voice typing settings."
+    }
+}
+
+/** Records the learner's own voice and plays it back. Only the last take is kept, in the cache. */
+class Recorder(private val context: Context) {
+    enum class State { EMPTY, RECORDING, READY, PLAYING, FAILED }
+
+    private val _state = MutableStateFlow(State.EMPTY)
+    val state: StateFlow<State> = _state.asStateFlow()
+    private val file = File(context.cacheDir, "take.m4a")
+    private var recorder: MediaRecorder? = null
+    private var player: MediaPlayer? = null
+
+    /** Loudness 0..1 since the last call, for the pulsing mic. */
+    fun loudness(): Float = ((runCatching { recorder?.maxAmplitude }.getOrNull() ?: 0) / 12_000f).coerceIn(0f, 1f)
+
+    fun record() {
+        release()
+        @Suppress("DEPRECATION") // The constructor with a context needs Android 12.
+        val r = if (Build.VERSION.SDK_INT >= 31) MediaRecorder(context) else MediaRecorder()
+        recorder = r
+        val started = runCatching {
+            r.setAudioSource(MediaRecorder.AudioSource.MIC)
+            r.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+            r.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+            r.setAudioSamplingRate(44_100)
+            r.setAudioEncodingBitRate(96_000)
+            r.setOutputFile(file.path)
+            r.prepare()
+            r.start()
+        }.isSuccess
+        if (!started) release()
+        _state.value = if (started) State.RECORDING else State.FAILED
+    }
+
+    fun finish() {
+        // stop() throws when it was pressed so fast that nothing was recorded.
+        val saved = runCatching { recorder?.stop() }.isSuccess
+        release()
+        _state.value = if (saved) State.READY else State.FAILED
+    }
+
+    fun play() {
+        release()
+        val p = MediaPlayer()
+        player = p
+        val started = runCatching {
+            p.setDataSource(file.path)
+            p.setOnCompletionListener { stopPlaying() }
+            p.prepare()
+            p.start()
+        }.isSuccess
+        _state.value = if (started) State.PLAYING else State.FAILED
+    }
+
+    fun stopPlaying() {
+        if (player == null) return
+        release()
+        _state.value = State.READY
+    }
+
+    fun release() {
+        recorder?.release()
+        recorder = null
+        player?.release()
+        player = null
     }
 }

@@ -1,0 +1,90 @@
+# Extra words: small grammar words that WordNet leaves out, and any other word you want to add.
+#
+# word | level 1-6 | part of speech | meaning | sentence | sentence ...
+#
+# Every sentence must contain the word exactly as written. If the word is already in the dictionary, this meaning
+# becomes its first one. Nouns, verbs, adjectives and adverbs are also asked in the word quizzes.
+you | 1 | pronoun | the person or people being spoken to | Are you ready to go? | I will call you tonight.
+she | 1 | pronoun | the woman, girl or female animal already mentioned | Is she your sister? | I think she is right.
+they | 1 | pronoun | the people or things already mentioned | Do they live near you? | I know they are busy.
+we | 1 | pronoun | the speaker and one or more other people | Can we start now? | Last night we ate at home.
+him | 1 | pronoun | that man or boy, as the object of a verb or preposition | Please give him this letter. | I saw him at the station.
+her | 1 | pronoun | that woman or girl, as an object; belonging to her | I told her the news. | This is her umbrella.
+them | 1 | pronoun | those people or things, as the object of a verb or preposition | Put them on the table. | I met them last year.
+my | 1 | determiner | belonging to me | Where is my phone? | This is my first visit.
+your | 1 | determiner | belonging to you | Is this your bag? | I like your new shoes.
+our | 1 | determiner | belonging to us | Come and see our garden. | It was our best holiday.
+their | 1 | determiner | belonging to them | They sold their house. | Do you know their names?
+yours | 2 | pronoun | the one that belongs to you | Is this pen yours? | My room is bigger than yours.
+whose | 2 | determiner | belonging to which person | Whose coat is this? | I know a man whose son is a pilot.
+these | 1 | determiner | the things or people near here | These apples are sweet. | Can I try on these shoes?
+those | 1 | determiner | the things or people over there | Who are those people? | I remember those days.
+something | 1 | pronoun | a thing, when you don't say which | I want to tell you something. | There is something in my eye.
+anything | 2 | pronoun | any thing at all, mostly in questions and negatives | I didn't buy anything. | Do you need anything else?
+everything | 1 | pronoun | all things | Is everything ready? | She told me everything.
+everyone | 1 | pronoun | every person | Hello, everyone! | I think everyone knows him.
+everybody | 1 | pronoun | every person | He says hello to everybody. | Is everybody here?
+anyone | 2 | pronoun | any person at all, mostly in questions and negatives | Did anyone call? | I don't know anyone here.
+anybody | 2 | pronoun | any person at all, mostly in questions and negatives | Is anybody home? | Don't tell anybody.
+someone | 1 | pronoun | a person, when you don't know or say who | Can someone open the door? | I met someone from your town.
+nobody | 2 | pronoun | no person | There was nobody in the street. | I called, but nobody answered.
+myself | 2 | pronoun | me, when I am both the doer and the object | I cut myself with a knife. | I made it myself.
+yourself | 2 | pronoun | you, when you are both the doer and the object | Did you hurt yourself? | Tell me about yourself.
+himself | 2 | pronoun | him, when he is both the doer and the object | He taught himself to cook. | The boy saw himself in the mirror.
+herself | 2 | pronoun | her, when she is both the doer and the object | She made herself a cup of tea. | She lives by herself.
+itself | 3 | pronoun | it, when it is both the doer and the object | The cat is washing itself. | The door closed by itself.
+ourselves | 3 | pronoun | us, when we are both the doers and the object | We enjoyed ourselves at the party. | We painted the house ourselves.
+themselves | 3 | pronoun | them, when they are both the doers and the object | The children dressed themselves. | They only think of themselves.
+whom | 4 | pronoun | which person, as an object, in formal English | The people with whom he worked liked him. | To whom should I address this letter?
+whoever | 4 | pronoun | any person who | Whoever finds it can keep it. | Give it to whoever needs it.
+which | 1 | determiner | what one, from a limited group | Which bus goes to the airport? | I can't decide which shirt to buy.
+because | 1 | conjunction | for the reason that | I stayed home because I was ill. | She is happy because she passed.
+if | 1 | conjunction | on condition that something happens | Call me if you need help. | You will be late if you don't hurry.
+when | 1 | conjunction | at the time that | I was ten when we moved here. | Turn off the light when you leave.
+than | 2 | conjunction | used to compare two things | She is taller than me. | It costs more than I expected.
+until | 2 | preposition | up to a certain time | The shop is open until nine. | Wait here until I come back.
+since | 3 | preposition | from a past time up to now | I have lived here since 2015. | It has been raining since morning.
+unless | 3 | conjunction | except if | You can't enter unless you have a ticket. | I'll go unless it rains.
+although | 2 | conjunction | in spite of the fact that | Although he is rich, he isn't happy. | She came although she was tired.
+though | 3 | conjunction | in spite of the fact that | Though it was late, we kept working. | It's a good car, though it's old.
+whether | 3 | conjunction | if one thing or the other is true | I don't know whether he is coming. | Ask her whether she wants tea.
+whereas | 4 | conjunction | while on the other hand | He loves cities, whereas I prefer villages. | The old room was dark, whereas the new one is bright.
+while | 2 | conjunction | during the time that | He called while you were out. | I read a book while I waited.
+nor | 4 | conjunction | and not; used after "neither" | Neither he nor his brother came. | She doesn't smoke, nor does she drink.
+and | 1 | conjunction | used to join words or parts of a sentence | I bought bread and milk. | She sat down and opened her book.
+or | 1 | conjunction | used to join two or more choices | Do you want tea or coffee? | Hurry, or you'll miss the bus.
+but | 1 | conjunction | used to add something different or surprising | The room is small but clean. | I called him, but he didn't answer.
+with | 1 | preposition | together; using or having something | Come with me. | He opened the box with a knife.
+without | 2 | preposition | not having or not doing something | I drink tea without sugar. | He left without saying goodbye.
+for | 1 | preposition | meant to help or be given to; during a length of time | This gift is for you. | We waited for an hour.
+from | 1 | preposition | starting at a place, time or person | I come from Kerala. | The shop is open from nine to five.
+into | 2 | preposition | to the inside of something | She walked into the room. | He put the keys into his pocket.
+onto | 3 | preposition | to a position on something | The cat jumped onto the table. | He climbed onto the roof.
+against | 3 | preposition | touching for support; opposed to | He put the ladder against the wall. | Most people voted against the plan.
+during | 2 | preposition | at some time in a period, or all through it | He fell asleep during the film. | It rains a lot during June.
+among | 3 | preposition | surrounded by or included in a group | She was sitting among friends. | He is popular among his students.
+towards | 3 | preposition | in the direction of | He walked towards the door. | She turned towards me and smiled.
+upon | 5 | preposition | on, in formal or old expressions | The castle stands upon a hill. | He insisted upon paying.
+despite | 3 | preposition | without being stopped by something | We went out despite the rain. | She won despite her injury.
+except | 3 | preposition | not including | Everyone came except Tom. | The shop is open every day except Sunday.
+like | 2 | preposition | similar to; in the same way as | He looks like his father. | It smells like oranges.
+near | 1 | preposition | not far from | Is there a bank near here? | She lives near the sea.
+across | 2 | preposition | from one side to the other of something | They walked across the bridge. | There is a shop across the road.
+through | 2 | preposition | in one side of something and out of the other | The train went through a tunnel. | She looked through the window.
+throughout | 4 | preposition | in every part of a place, or during all of a time | It rained throughout the night. | The firm has offices throughout the country.
+beyond | 4 | preposition | further than; outside the limits of | The village lies beyond those hills. | The car was damaged beyond repair.
+beneath | 4 | preposition | under or lower than | They sat beneath a tree. | The path crumbled beneath his feet.
+beside | 2 | preposition | next to | Come and sit beside me. | There is a lamp beside the bed.
+regarding | 5 | preposition | about, in formal English | I am writing regarding your letter. | We have some questions regarding the contract.
+according to | 3 | preposition | as someone or something says | According to the map, we turn left. | It will rain, according to the radio.
+could | 2 | auxiliary verb | was able to; also makes a request polite | She could swim when she was four. | Could you help me, please?
+would | 2 | auxiliary verb | used for imagined situations and polite offers | I would help you if I had time. | What would you like to drink?
+should | 2 | auxiliary verb | used to say what is a good or right thing to do | You should see a doctor. | What should I wear?
+shall | 3 | auxiliary verb | used to make an offer or suggestion | Shall I open the window? | Where shall we meet?
+might | 2 | auxiliary verb | used to say that something is possible | It might rain tomorrow. | She might be at home.
+may | 2 | auxiliary verb | used to ask permission or say something is possible | May I come in? | He may not know the answer.
+must | 2 | auxiliary verb | used to say something is necessary or almost certain | You must wear a helmet. | You must be tired after that trip.
+can | 1 | auxiliary verb | to be able or allowed to | She can speak three languages. | Where can I park my car?
+will | 1 | auxiliary verb | used to talk about the future | I will call you tomorrow. | It will be hot next week.
+ought | 4 | auxiliary verb | used with "to" to say what is right | You ought to apologise to her. | We ought to leave soon.
+cannot | 2 | auxiliary verb | is or are not able or allowed to | I cannot hear you. | You cannot park here.

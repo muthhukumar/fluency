@@ -23,3 +23,6 @@ keystore.properties
 AGENTS.md
 PROGRESS.md
 google-services.json
+
+# Python
+__pycache__/

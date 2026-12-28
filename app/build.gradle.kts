@@ -70,6 +70,11 @@ android {
         compose = true
     }
 
+    // Tests run on real SQLite and the real dictionary (Robolectric).
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     // The bundled dictionary is a read-only SQLite asset; keep it uncompressed so the
     // first-launch copy into app storage is fast.
     androidResources {
@@ -92,4 +97,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

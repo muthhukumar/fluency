@@ -68,18 +68,18 @@ class AugurDoor : ContentProvider() {
             val chosen = answers.choose(
                 cards = snap.progress.cards,
                 today = today,
-                level = snap.settings.level,
+                level = snap.progress.level,
                 accent = snap.settings.accent,
                 shownId = savedId,
                 shownLevel = savedLevel,
                 wordById = { snap.content.word(it) },
-                nextNew = { snap.content.newWords(snap.settings.level, snap.progress.cards.keys, 1).firstOrNull() },
+                nextNew = { snap.content.newWord(snap.progress.level, snap.progress.cards.keys + snap.progress.seen.keys) },
             ) ?: return@synchronized null to 0
             val chosenId = chosen.id.toInt()
-            if (chosenId != savedId || snap.settings.level != savedLevel) {
+            if (chosenId != savedId || snap.progress.level != savedLevel) {
                 prefs.edit()
                     .putInt(KEY_SHOWN_ID, chosenId)
-                    .putInt(KEY_SHOWN_LEVEL, snap.settings.level)
+                    .putInt(KEY_SHOWN_LEVEL, snap.progress.level)
                     .commit()
             }
             chosen to answers.countToday(readCount(prefs), today)
@@ -205,7 +205,7 @@ class AugurDoor : ContentProvider() {
                     val ready = c != null && p.loaded && s.onboarded
                     WatchKey(
                         ready = ready,
-                        level = s.level,
+                        level = p.level,
                         accent = s.accent,
                         cards = if (ready) p.cards else emptyMap(),
                         day = day,

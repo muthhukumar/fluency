@@ -39,18 +39,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.muthukumar.fluency.design.Sefira
 import com.muthukumar.fluency.data.EnglishRepository
+import com.muthukumar.fluency.data.Level
+import com.muthukumar.fluency.domain.Rating
+import com.muthukumar.fluency.domain.RatingTrend
 import com.muthukumar.fluency.domain.Skill
 import com.muthukumar.fluency.domain.Stage
 import com.muthukumar.fluency.ui.components.CountUp
 import com.muthukumar.fluency.ui.components.appear
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
+import kotlin.math.floor
 import java.util.Locale
 
 @Composable
@@ -71,7 +79,38 @@ fun ProgressScreen() {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Stat("Total XP", p.totalXp, Icons.Rounded.Bolt, Sefira.Violet, Modifier.weight(1f).appear(2))
-            Stat("Words learned", p.learnedCount, Icons.Rounded.School, Sefira.Green, Modifier.weight(1f).appear(3))
+            Stat("Words you know", p.knownCount, Icons.Rounded.School, Sefira.Green, Modifier.weight(1f).appear(3))
+        }
+
+        // ---- how good, and how much better
+        Card("Your level in each skill", Modifier.appear(4)) {
+            if (p.ratings.isEmpty()) {
+                Text("Answer a few questions to see your level in each skill.", style = MaterialTheme.typography.bodyMedium, color = Sefira.TextMuted)
+            } else {
+                Row(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
+                    Level.entries.forEach { Text(it.name, style = MaterialTheme.typography.labelSmall, color = Sefira.TextMuted, modifier = Modifier.weight(1f)) }
+                }
+            }
+            Skill.entries.mapNotNull { s -> p.ratings[s]?.let { s to it } }.forEachIndexed { i, (skill, trend) ->
+                SkillRow(skill, trend, p.skills[skill.name], p.today, go, i)
+            }
+        }
+
+        // ---- level tests
+        val tests = p.path.levels.flatMap { it.tests }.sortedByDescending { it.at }
+        if (tests.isNotEmpty()) {
+            Card("Level tests", Modifier.appear(4)) {
+                tests.take(8).forEach { t ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(Level.of(t.level).name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.width(38.dp))
+                        Text(dateOf(t.at), style = MaterialTheme.typography.bodyMedium, color = Sefira.TextDim, modifier = Modifier.weight(1f))
+                        Text(
+                            "${t.right} of ${t.total}  ·  ${t.percent}%", style = MaterialTheme.typography.bodyMedium,
+                            color = if (t.passed) Sefira.Green else Sefira.Text,
+                        )
+                    }
+                }
+            }
         }
 
         // ---- last 7 days
@@ -130,7 +169,7 @@ fun ProgressScreen() {
         }
 
         // ---- vocabulary stages
-        Card("Vocabulary", Modifier.appear(6)) {
+        Card("Words in review", Modifier.appear(6)) {
             val counts = p.stageCounts()
             val total = listOf(Stage.LEARNING, Stage.FAMILIAR, Stage.MASTERED).sumOf { counts[it] ?: 0 }.coerceAtLeast(1)
             Row(Modifier.fillMaxWidth().height(14.dp).clip(CircleShape).background(Sefira.SurfaceHighest)) {
@@ -153,32 +192,41 @@ fun ProgressScreen() {
             }
         }
 
-        // ---- skills
-        Card("Accuracy by skill", Modifier.appear(7)) {
-            val skills = Skill.entries.mapNotNull { s -> p.skills[s.name]?.let { s to it } }
-            if (skills.isEmpty()) {
-                Text("Finish a lesson to see your strengths.", style = MaterialTheme.typography.bodyMedium, color = Sefira.TextMuted)
-            }
-            skills.forEachIndexed { i, (skill, stat) ->
-                val (correct, answered) = stat
-                val pct = if (answered == 0) 0f else correct.toFloat() / answered
-                val f by animateFloatAsState(if (go) pct else 0f, tween(800, delayMillis = i * 80), label = "skill")
-                Column(Modifier.padding(vertical = 6.dp)) {
-                    Row {
-                        Text(skill.label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                        Text("${(pct * 100).toInt()}%  ·  $answered", style = MaterialTheme.typography.bodySmall, color = Sefira.TextDim)
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(Sefira.SurfaceHighest)) {
-                        Box(Modifier.fillMaxWidth(f).fillMaxHeight().clip(CircleShape).background(
-                            when { pct >= 0.8f -> Sefira.Green; pct >= 0.6f -> Sefira.Amber; else -> Sefira.Rose }
-                        ))
-                    }
-                }
-            }
-        }
     }
 }
+
+/** A skill on the scale from A1 to C2: where it is, and the part it has gained since. */
+@Composable
+private fun SkillRow(skill: Skill, trend: RatingTrend, stat: Pair<Int, Int>?, today: Long, go: Boolean, index: Int) {
+    fun share(value: Double) = ((value - Rating.MIN) / (7 - Rating.MIN)).toFloat().coerceIn(0.02f, 1f)
+    val now by animateFloatAsState(if (go) share(trend.now.value) else 0f, tween(800, delayMillis = index * 80), label = "skill")
+    val was = share(trend.before)
+    val moved = trend.now.value - trend.before
+    Column(Modifier.padding(vertical = 6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(skill.label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Text("${trend.now.level.name}  ·  %.1f".format(floor(trend.now.value * 10) / 10), style = MaterialTheme.typography.titleSmall)
+        }
+        Spacer(Modifier.height(6.dp))
+        Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(Sefira.SurfaceHighest)) {
+            Box(Modifier.fillMaxWidth(now).fillMaxHeight().clip(CircleShape).background(Sefira.Green))
+            if (was < now) Box(Modifier.fillMaxWidth(was).fillMaxHeight().clip(CircleShape).background(Sefira.Green.copy(alpha = 0.5f).compositeOver(Sefira.SurfaceHighest)))
+        }
+        Spacer(Modifier.height(4.dp))
+        val change = when {
+            trend.since == today -> "First rated today"
+            moved >= 0.05 -> "Up %.1f since %s".format(moved, dayName(trend.since))
+            moved <= -0.05 -> "Down %.1f since %s".format(-moved, dayName(trend.since))
+            else -> "Steady since ${dayName(trend.since)}"
+        }
+        val accuracy = stat?.takeIf { it.second > 0 }?.let { (right, all) -> "  ·  $right of $all right" }.orEmpty()
+        Text(change + accuracy, style = MaterialTheme.typography.bodySmall, color = Sefira.TextDim)
+    }
+}
+
+private val DAY_FORMAT = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH)
+private fun dayName(day: Long) = LocalDate.ofEpochDay(day).format(DAY_FORMAT)
+private fun dateOf(at: Long) = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).toLocalDate().format(DAY_FORMAT)
 
 @Composable
 private fun Stat(label: String, value: Int, icon: ImageVector, color: Color, modifier: Modifier) {

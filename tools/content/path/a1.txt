@@ -1,0 +1,297 @@
+# Questions for A1, easy to hard inside each topic. Formats:
+#   sentence with ___ | right | wrong | wrong [| wrong] [= note]
+#   ? right sentence | wrong sentence | wrong sentence [= note]        (which sentence is correct?)
+#   ! part / part / part / part | the wrong part | its correction      (which part is wrong?)
+## 101
+I ___ a student. | am | is | are
+My mother ___ a teacher. | is | are | am
+You ___ very kind. | are | is | am
+The keys ___ on the table. | are | is | am
+Meena and I ___ old friends. | are | am | is = "Meena and I" is "we".
+___ your brother at home? | Is | Are | Am
+The weather ___ not good today. | is | are | am
+These mangoes ___ sweet. | are | is | am
+My phone and my wallet ___ in the car. | are | is | am = Two things, so "are".
+? Your answer is right. | Your answer are right. | Your answer right.
+? Are the shops open today? | Is the shops open today? | The shops open today?
+Where ___ you from? | are | do = 'Where are you from?' uses the verb 'be'.
+? I'm not hungry. | I not hungry. | I amn't hungry.
+! My parents / is / very happy / today. | is | are
+! The books / on that shelf / is / old. | is | are = The verb goes with "books", not "shelf".
+One of my friends ___ a doctor. | is | are | am = The subject is "one".
+The people in this village ___ friendly. | are | is | am = "People" is plural.
+! Where / your shoes are / this / morning? | your shoes are | are your shoes
+My hair ___ wet. | is | are | am = "Hair" is singular in English.
+## 102
+He ___ coffee every morning. | drinks | drink | drinking
+They ___ in a small town. | live | lives | living
+My sister ___ English at a school. | teaches | teach | teachs = After -ch, add -es.
+Water ___ at 100 degrees. | boils | boil | is boil
+The baby ___ a lot at night. | cries | crys | cry = Consonant + y becomes -ies.
+My father ___ the news at nine. | watches | watch | watchs
+We usually ___ dinner at eight. | eat | eats | eating
+Ravi ___ two brothers. | has | have | haves
+The shop ___ at ten o'clock. | opens | open | opening
+? She goes to work by train. | She go to work by train. | She gos to work by train.
+? My parents live with us. | My parents lives with us. | My parents living with us.
+She ___ to the office every day. | goes | go | is going = Present simple for habits; add -s/-es for he/she/it.
+My father ___ in a bank. He has been there for twenty years. | works | is working | work = Present simple for what is always true.
+? This bag costs too much. | This bag costing too much. | This bag is cost too much.
+! My uncle / work / in a hospital / near here. | work | works
+! Every student / study / hard / before exams. | study | studies = "Every student" is singular.
+The bus to the airport ___ every hour. | leaves | leave | is leave
+Nobody in my family ___ meat. | eats | eat | eating = "Nobody" is singular.
+Her new job ___ her very happy. | makes | make | is make
+The man with the three dogs ___ next door. | lives | live | living = The subject is "the man".
+## 103
+___ you like music? | Do | Does | Are
+___ your brother play cricket? | Does | Do | Is
+I ___ like cold tea. | don't | doesn't | am not
+She ___ eat fish. | doesn't | don't | isn't
+Does he ___ a car? | have | has | having
+Where ___ they live? | do | does | are
+What time ___ the film start? | does | do | is
+My phone doesn't ___ well. | work | works | working
+? Do you speak Hindi? | Are you speak Hindi? | You speaks Hindi?
+? He doesn't know my name. | He don't know my name. | He doesn't knows my name.
+? Does the train stop here? | Does the train stops here? | Is the train stop here?
+! Why / you / want / this job? | you | do you
+He ___ a car. | doesn't have | don't have | haven't = He/she/it + doesn't + base verb.
+Where ___ she live? | does | do | is = Present simple questions: do/does + subject + base verb.
+What time ___ the shop close? | does | do | is = 'The shop' = it, so use 'does'.
+I ___ want to go to the party. | don't | doesn't = 'I/you/we/they don't'; 'he/she/it doesn't'.
+! She / doesn't / likes / hot weather. | likes | like
+! Do / your sister / live / in Delhi? | Do | Does
+How much ___ this shirt cost? | does | do | is
+My parents ___ understand my work. | don't | doesn't | aren't
+Who ___ you sit with at lunch? | do | does | are
+It ___ matter if you are late. | doesn't | don't | isn't
+Why ___ the lights go off every evening? | do | does | are = "The lights" is plural.
+## 104
+Be quiet! The baby ___. | is sleeping | sleeps | sleeping
+I ___ for my keys. Can you help? | am looking | look | looking
+Look! It ___. | is raining | rains | raining
+We ___ dinner right now. Can I call you back? | are having | have | having
+What ___ you doing? | are | do | is
+They ___ watching TV; they're asleep. | aren't | don't | isn't
+Listen! Someone ___ at the door. | is knocking | knocks | are knocking
+She ___ the answer. | knows | is knowing | knowing = "Know" is a state, not an action.
+I ___ a glass of water. | want | am wanting | wanting = "Want" doesn't take -ing here.
+? The children are playing outside. | The children playing outside. | The children is playing outside.
+? Is he talking to me? | Does he talking to me? | He is talk to me?
+I ___ two brothers. | have | am having = 'Have' for possession doesn't use the -ing form. Say 'I have two brothers', not 'I am having'.
+I ___ the answer. | know | am knowing = State verbs (know, like, want, believe) are not usually used in the -ing form.
+? I need some help. | I am needing some help. | I needing some help.
+! Why / you are / crying / now? | you are | are you
+! My brother / is work / from home / this week. | is work | is working
+I usually walk to work, but today I ___ the bus. | am taking | take | taking
+She normally wears glasses, but she ___ them today. | isn't wearing | doesn't wear | not wearing
+This soup ___ delicious. | tastes | is tasting | tasting = Here "taste" describes a quality.
+Shh! I ___ to hear the announcement. | am trying | try | trying
+## 105
+I have ___ apple in my bag. | an | a | some
+She is ___ engineer. | an | a | no word
+There's a dog in the garden. ___ dog is black. | The | A | An = Second mention: we know which dog.
+Can you close ___ window behind you? | the | a | an
+It took ___ hour to get here. | an | a | the = The h in "hour" is silent.
+There is ___ university near my house. | a | an | no word = "University" starts with a "y" sound.
+___ sun is very hot today. | The | A | An = There is only one sun.
+My father is ___ honest man. | an | a | no word = The h in "honest" is silent.
+I bought a shirt and a belt, but ___ belt is too small. | the | a | an
+? She wants to be a doctor. | She wants to be doctor. | She wants to be the doctor. = Jobs take a or an.
+? We live in a small house. | We live in small house. | We live in an small house.
+? What's the time? | What's time? | What's a time?
+She is ___ honest person. | an | a | the = Use 'an' before a vowel sound. 'Honest' starts with a silent h, so it sounds like 'on-est'.
+He wants to be ___ engineer. | an | a | the = 'Engineer' starts with a vowel sound.
+I'm studying at ___ university in Pune. | a | an | the = 'University' starts with a 'yoo' sound (a consonant sound), so use 'a'.
+___ sun rises in the east. | The | A | An = Use 'the' for things that are unique — there is only one sun.
+I saw a dog. ___ dog was very friendly. | The | A | no word = First mention: 'a'. When we talk about it again: 'the'.
+It takes ___ hour to get there. | an | a | the = 'Hour' has a silent h — it starts with a vowel sound.
+Mount Everest is ___ highest mountain in the world. | the | a | no word = Use 'the' with superlatives: the best, the highest.
+She's ___ European writer. | a | an | the = 'European' starts with a 'yoo' sound, so use 'a'.
+Can you pass me ___ salt, please? | the | a | no word = Both people know which salt — the one on the table.
+! He has / an / one-year-old / son. | an | a = "One" starts with a "w" sound.
+! She is / best / student / in the class. | best | the best
+The moon goes round ___ earth. | the | a | an
+Is there ___ bank near here? | a | the | an
+She wears ___ uniform to school. | a | an | some = "Uniform" starts with a "y" sound.
+I need ___ umbrella; it's raining. | an | a | some
+Where is ___ remote? I can't find it anywhere. | the | a | an = You both know which one.
+## 106
+I have two ___. | children | childs | childrens
+These ___ are too small for my feet. | shoes | shoe | shoeses
+There are five ___ in the room. | people | persones | peoples
+My ___ hurt after the long walk. | feet | foots | feets
+Three ___ are waiting outside. | women | womans | womens
+We need two ___ for the soup. | potatoes | potatos | potato
+All the ___ in this street have gardens. | houses | house | housees
+Please wash the ___. | knives | knifes | knife's
+There are many big ___ in India. | cities | citys | city
+? The leaves are yellow. | The leafs are yellow. | The leaves is yellow.
+? I brush my teeth twice a day. | I brush my tooths twice a day. | I brush my teeths twice a day.
+? Two men came to the office. | Two mans came to the office. | Two mens came to the office.
+! She bought / three / dress / yesterday. | dress | dresses
+! The / mouses / ate / the bread. | mouses | mice
+These ___ are too tight; I need a bigger size. | trousers | trouser | trouserses = "Trousers" is always plural.
+How many ___ work in your office? | people | person | peoples
+I saw two ___ in the field. | sheep | sheeps | sheepes = "Sheep" doesn't change.
+Most ___ have a phone these days. | families | familys | family
+## 107
+This is ___ book. I bought it. | my | me | I
+She lost ___ keys. | her | she | hers
+___ name is Arjun. He's my cousin. | His | He | Him
+We love ___ new house. | our | us | we
+Is this ___ pen, or is it mine? | your | you | yours
+The dog is eating ___ food. | its | it's | it = "It's" means "it is".
+That is my ___ car. | father's | father | fathers
+The students are doing ___ homework. | their | there | they
+This isn't my coat. It's ___. | hers | her | she
+? This is Priya's phone. | This is Priya phone. | This is phone of Priya.
+? Their house is near the sea. | There house is near the sea. | They're house is near the sea.
+The dog wagged ___ tail. | its | it's = 'Its' is possessive. 'It's' = 'it is' or 'it has'.
+___ raining again. | It's | Its = 'It's' is short for 'it is'.
+They forgot ___ umbrellas. | their | there | they're = 'Their' shows possession.
+___ going to be late. | They're | Their | There = 'They're' = 'they are'.
+Put the box over ___. | there | their | they're = 'There' refers to a place.
+___ phone is ringing. | Your | You're = 'Your' is possessive. 'You're' = 'you are'.
+___ going to love this movie. | You're | Your = 'You're' = 'you are'.
+? Is this bag yours? | Is this bag your? | Is this bag you?
+! My brother / and / he's wife / live in Pune. | he's wife | his wife
+! The cat / is / washing / it's face. | it's face. | its face.
+The ___ room is next to the library. | teachers' | teachers | teacher's's = Many teachers: the apostrophe goes after the s.
+I met a friend of ___ at the station. | yours | your | you
+My ___ names are Asha and Rohan. | children's | childrens' | children = "Children" is already plural, so add 's.
+Our car is old, but ___ is new. | theirs | their | they
+## 108
+___ a bank near my office. | There is | There are | It is
+___ three windows in this room. | There are | There is | They are
+___ any milk in the fridge? | Is there | Are there | Is it
+There ___ no chairs here. | are | is | be
+How many students ___ in your class? | are there | is there | there are
+There ___ a lot of people at the wedding yesterday. | were | was | are
+There isn't ___ sugar in this tea. | any | some | no
+? Is there a problem? | There is a problem is? | Is it a problem here is?
+? There are two bathrooms. | There is two bathrooms. | It has there two bathrooms.
+? There's a man at the door. | It's a man at the door is. | There a man at the door.
+! There / are / a new shop / in our street. | are | is
+! How many / rooms / there are / in the hotel? | there are | are there
+How much milk ___ in the fridge? | is there | are there | there is
+___ anything I can do to help? | Is there | Are there | There is
+There ___ been any rain this week. | hasn't | haven't | isn't = "Rain" is singular.
+There ___ any buses after midnight. | aren't | isn't | don't
+## 109
+Birds can ___. | fly | flies | to fly
+My son ___ swim, but he wants to learn. | can't | can | doesn't can
+___ you help me, please? | Can | Do | Are
+She can ___ three languages. | speak | speaks | to speak
+I ___ find my glasses. Where are they? | can't | don't can | not can
+Can your sister ___ a car? | drive | drives | to drive
+? He can cook very well. | He cans cook very well. | He can cooks very well.
+? Can I open the window? | Do I can open the window? | Can I to open the window?
+? We can't come tonight. | We don't can come tonight. | We can't to come tonight.
+___ you help me with this bag, please? | Could | Should | Must = 'Could you…?' is a polite request.
+When I was young, I ___ run very fast. | could | can | might = 'Could' for ability in the past.
+! My grandfather / can't / to read / without glasses. | to read | read
+! What / you can / see / in this picture? | you can | can you
+It's too dark. I ___ see anything. | can't | can | amn't
+You ___ park here. The sign says no parking. | can't | can | aren't
+How many hours can you ___ without a break? | work | working | to work
+I'm free tomorrow, so I ___ meet you then. | can | can't | am can
+Sorry, I can't ___ to the phone right now. | come | coming | to come
+## 110
+Priya is my friend. ___ is from Kerala. | She | Her | He
+I know Ravi. I see ___ every day. | him | he | his
+Can you help ___? | me | I | my
+My brother and ___ share a room. | I | me | my = It is part of the subject: I share a room.
+These flowers are for ___. | you | your | yours
+The children are hungry. Give ___ some food. | them | they | their
+___ are going to the market. Do you want to come? | We | Us | Our
+Please sit between Tom and ___. | me | I | my = After a preposition: me.
+? Give it to him. | Give it to he. | Give it to his.
+? They invited us to dinner. | They invited we to dinner. | Them invited us to dinner.
+? She and I work together. | Her and I work together. | She and me works together.
+! Me and my wife / live / in / Chennai. | Me and my wife | My wife and I
+! My mother / called / I / this morning. | I | me
+Who told ___ about the party? | her | she | hers
+Between you and ___, I don't like this plan. | me | I | myself = "Between" is a preposition.
+Mr Rao taught my sister and ___. | me | I | my = Take the other person away: he taught me.
+I looked at the dog, and ___ looked at me. | it | its | it's
+## 111
+The meeting is ___ Monday. | on | in | at
+I wake up ___ six o'clock. | at | on | in
+My birthday is ___ March. | in | on | at
+The keys are ___ the table. | on | in | at
+There's milk ___ the fridge. | in | on | at
+We're waiting ___ the bus stop. | at | on | in
+She was born ___ 1998. | in | on | at
+I study best ___ the morning. | in | on | at
+He never works ___ night. | at | in | on
+Our flight is ___ 5 July. | on | in | at
+There's a picture ___ the wall. | on | in | at
+? They live in India. | They live at India. | They live on India.
+I was born ___ 1995. | in | on | at = 'In' for years, months and seasons.
+The train leaves ___ 7:30. | at | in | on = 'At' for clock times.
+The book is ___ the table. | on | in | at = 'On' a surface.
+? See you on Friday evening. | See you in Friday evening. | See you at Friday evening. = A part of a named day takes "on".
+! My office / is / in / the third floor. | in | on
+! The shop / closes / on / nine o'clock. | on | at
+What do you do ___ your free time? | in | on | at
+She lives ___ 24 Lake Road. | at | on | in = An exact address takes "at".
+There's a mistake ___ line four. | in | at | by
+The bank is closed ___ public holidays. | on | in | at
+## 112
+I ___ at home last night. | was | were | am
+They ___ late for class yesterday. | were | was | are
+___ you at the party on Saturday? | Were | Was | Did
+The food ___ very good, thank you. | was | were | did
+We ___ not ready at nine o'clock. | were | was | did
+Where ___ you born? | were | was | did
+My shoes ___ dirty after the match. | were | was | is
+? It was cold last week. | It were cold last week. | It is cold last week.
+? Were your parents angry? | Was your parents angry? | Did your parents angry?
+? She wasn't at work on Monday. | She didn't at work on Monday. | She weren't at work on Monday.
+There ___ a lot of people at the party. | were | was = 'A lot of people' is plural.
+Why ___ you late? | were | did | was = 'You were late' → 'Why were you late?'
+! My friends / was / very kind / to me. | was | were
+! The exam / were / easy / last year. | were | was
+There ___ a big tree here ten years ago. | was | were | is
+My brother and I ___ very close as children. | were | was | are
+Why ___ the lights on all night? | were | was | did
+The news ___ a shock to everyone. | was | were | are = "News" is singular.
+Everyone ___ tired after the trip. | was | were | are = "Everyone" is singular.
+## 113
+___ is your name? | What | Who | Where
+___ do you live? | Where | What | Who
+___ is that woman in the red dress? | Who | What | Where
+___ is your birthday? | When | Where | Who
+___ are you crying? | Why | What | Who
+___ do you go to work? By bus? | How | What | Where
+___ old is your son? | How | What | Which
+___ bag is this? Is it yours? | Whose | Who's | Who = "Whose" asks about the owner.
+___ time does the class start? | What | When | How
+? How are you? | How is you? | How you are?
+? How much is this? | How many is this? | How cost is this?
+___ did you go last weekend? | Where | What | Who = 'Where' asks about place.
+? Who lives here? | Who does lives here? | Who do live here? = "Who" is the subject, so no "do".
+! Where / you are going / this / evening? | you are going | are you going
+! How / is / the matter / with you? | How | What
+___ do you prefer, tea or coffee? | Which | Who | How
+___ far is the airport from here? | How | What | Where
+___ long does the film last? | How | What | When
+___ left the door open? | Who | Whom | Who did
+## 114
+___ is my phone here in my hand. | This | That | These
+Look at ___ stars up there! | those | these | that
+___ shoes on my feet are new. | These | This | That
+Can you see ___ man over there? | that | this | those
+How much are ___ mangoes here? | these | this | that
+? These books are heavy. | This books are heavy. | These book are heavy.
+? Is that your car? | Is those your car? | Are that your car?
+? Those were happy days. | That were happy days. | Those was happy days.
+! This / flowers / smell / lovely. | This | These
+! Who / are / that people / near the gate? | that people | those people
+Try ___ cake. I made it this morning. | this | these | those
+I don't like ___ jeans I'm wearing. | these | this | that
+___ is Kiran speaking. Can I talk to Asha? | This | That | These = On the phone, "this is" says who you are.
+In ___ days, long ago, nobody had phones. | those | these | that
+I'll call you later ___ afternoon. | this | that | these

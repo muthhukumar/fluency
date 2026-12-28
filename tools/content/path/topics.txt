@@ -1,0 +1,94 @@
+# The path: every topic from A1 to C2, in the order it is taught.
+#
+# id | title | rule | right example | wrong example
+#
+# The hundreds digit is the level: 1 = A1 ... 6 = C2. IDs are permanent, because the learner's progress is stored
+# under them: never renumber or reuse one. New topics take the next free number in their level.
+101 | Am, is, are | Use "am" with I, "is" with he, she, it and one thing, and "are" with you, we, they and several things. | My brothers are at school. | My brothers is at school.
+102 | Present simple | Use it for habits and facts. Add -s or -es after he, she, it and one person or thing. | She works in a bank. | She work in a bank.
+103 | Questions and negatives with do | Use do or does plus the base verb. The -s moves to "does", so the main verb loses it. | Does he like tea? | Does he likes tea?
+104 | Happening now | Use am, is or are plus -ing for what is happening now. Verbs like know, want and need don't take -ing. | I am waiting for the bus. | I waiting for the bus.
+105 | A, an, the | Use "a" or "an" for one of many or the first mention, and "the" when we both know which one. Choose "an" by sound, not spelling. | He waited an hour. | He waited a hour.
+106 | Plural nouns | Most nouns add -s or -es. Some change completely: child, children; foot, feet; person, people. | Two children are playing. | Two childs are playing.
+107 | My, your, his, and 's | Use my, your, his, her, its, our, their before a noun. Add 's to a person's name: Anita's bag. | This is Ravi's car. | This is Ravi car.
+108 | There is, there are | Use "there is" for one thing and "there are" for several, to say that something exists. | There are two chairs here. | There is two chairs here.
+109 | Can and can't | After can and can't use the base verb, with no "to" and no -s. | She can swim. | She can to swim.
+110 | I or me, he or him | Use I, he, she, we, they before the verb, and me, him, her, us, them after a verb or preposition. | She called him. | She called he.
+111 | At, on, in | For time: at + clock time, on + day or date, in + month, year or part of day. For place: at a point, on a surface, in a space. | The class is on Monday. | The class is in Monday.
+112 | Was and were | "Was" goes with I, he, she, it; "were" goes with you, we, they. | We were tired. | We was tired.
+113 | Question words | Who asks about people, what about things, where about places, when about time, why about reasons, how about the way. | Where do you live? | What do you live?
+114 | This, that, these, those | This and these are near; that and those are far. These and those are for several things. | These shoes are new. | This shoes are new.
+201 | Past simple | Use it for finished actions at a finished time. Regular verbs add -ed; many common verbs change: go, went; buy, bought. | I bought a phone yesterday. | I buyed a phone yesterday.
+202 | Past questions and negatives | Use did or didn't plus the base verb. "Did" already shows the past, so the main verb doesn't. | Did you see him? | Did you saw him?
+203 | Was doing | Use was or were plus -ing for an action in progress when something else happened. | I was cooking when he called. | I cooked when he was called.
+204 | Going to and will | Use "going to" for plans already made and for what we can see coming. Use "will" for decisions made now, promises and offers. | The phone's ringing. I'll get it. | The phone's ringing. I'm going to get it.
+205 | Comparing things | Short adjectives take -er and -est; long ones take more and most. Never use both. Good, better, best; bad, worse, worst. | This road is longer. | This road is more longer.
+206 | Much, many, few, little | Use many and few with things you can count, and much and little with things you can't. "A lot of" works with both. | How many people came? | How much people came?
+207 | Things you can't count | Words like advice, information, furniture, luggage and news have no plural and no "a". Say "a piece of advice". | She gave me some advice. | She gave me some advices.
+208 | Some, any, no | Use "some" in positive sentences, offers and requests, and "any" in negatives and most questions. "No" makes a positive verb negative. | I don't have any money. | I don't have no money.
+209 | Have to, must, should | Must and have to mean it is necessary; should means it is a good idea. "Mustn't" forbids, but "don't have to" means there is no need. | You don't have to pay; it's free. | You mustn't pay; it's free.
+210 | Where adverbs go | Always, often, never go before the main verb but after "be". Adverbs like well and very much go after the object. | I always drink tea. | I drink always tea.
+211 | To do or doing: first set | Want, need, decide, hope, plan take "to" + verb. Enjoy, finish, mind, avoid, keep take verb + -ing. | I enjoy reading. | I enjoy to read.
+212 | Have you ever | Use have or has plus the past participle for life experience up to now, with no exact time. | Have you ever seen snow? | Did you ever seen snow?
+213 | Getting around | Go to a place, arrive at a building, arrive in a city. Get on a bus or train, get into a car. "Go home" has no "to". | We arrived in Chennai. | We arrived to Chennai.
+214 | If it rains | For a real future possibility: if + present simple, will + base verb. No "will" in the if-part. | If it rains, we'll stay in. | If it will rain, we'll stay in.
+215 | When to drop "the" | No article for meals, languages, sports, most countries, and in go to work, go to school, go to bed. Use "the" with plural countries: the Netherlands. | She plays tennis. | She plays the tennis.
+216 | Because, so, but, although | Because gives a reason, so gives a result, but and although give a contrast. Use only one of them for one link. | Although it was late, we stayed. | Although it was late, but we stayed.
+301 | Have done or did | Use the present perfect when the time isn't finished or isn't said. Use the past simple with a finished time: yesterday, in 2019, last week. | I saw him yesterday. | I have seen him yesterday.
+302 | For, since, how long | For + a length of time; since + a starting point. When it is still going on, use have been, not am. | I have lived here since 2015. | I am living here since 2015.
+303 | Used to | "Used to" + base verb is a past habit or state that has stopped. In questions and negatives it becomes "use to". | He used to smoke. | He was used to smoke.
+304 | If I were you | For an unreal or unlikely present or future: if + past simple, would + base verb. | If I had time, I would help. | If I would have time, I would help.
+305 | It is made, it was made | Use be + past participle when the action matters more than who does it. "By" adds who did it. | The bridge was built in 1930. | The bridge built in 1930.
+306 | Who, which, that, where | Who is for people, which for things, that for both, where for places, whose for possession. Don't repeat the pronoun. | The man who called is my uncle. | The man who he called is my uncle.
+307 | Must be, might be, can't be | Must be: I'm almost sure it is. Can't be: I'm almost sure it isn't. May, might, could: it's possible. | She must be tired after that trip. | She must to be tired after that trip.
+308 | She said that | When you report someone's words, the tense usually moves one step back and I, you, here, tomorrow change too. Say something, but tell someone something. | He said he was busy. | He told that he was busy.
+309 | She asked if | In reported questions use normal word order and no question mark. Use if or whether for yes/no questions. For requests: ask or tell someone to do it. | He asked where I lived. | He asked where did I live.
+310 | To do or doing: harder set | Some verbs change meaning: stop smoking (quit) but stop to smoke (pause). After prepositions always use -ing. | I look forward to meeting you. | I look forward to meet you.
+311 | Good at, depend on | Many verbs, adjectives and nouns have a fixed preposition. Learn them as one piece: good at, depend on, interested in. | It depends on the weather. | It depends of the weather.
+312 | Make, do, have, take | Make creates something: make a decision. Do is for work and tasks: do homework. Have and take have their own fixed partners: have lunch, take a photo. | I made a mistake. | I did a mistake.
+313 | Talking about the future | Present continuous for arrangements, present simple for timetables, going to for intentions, will for predictions and instant decisions. After when, before, until: no "will". | I'll call when I arrive. | I'll call when I will arrive.
+314 | One or many? | Each, every, everyone, nobody and "one of" take a singular verb. Police and people take a plural verb. News and mathematics take a singular verb. | Everyone is here. | Everyone are here.
+315 | Isn't it, don't you | A question tag repeats the auxiliary with the opposite sign: positive sentence, negative tag. No auxiliary? Use do. | You like tea, don't you? | You like tea, isn't it?
+316 | Too, enough, so, such | Too means more than is good. Enough goes after adjectives and before nouns. So + adjective; such (a) + noun. | It was such a good film. | It was so good film.
+317 | Say, tell, speak, talk and other pairs | Some everyday pairs look alike but differ: say something, tell someone; lend (give) and borrow (take); bring here, take there. | Can you lend me a pen? | Can you borrow me a pen?
+318 | Had done | Use had + past participle for the earlier of two past actions. | The train had left when we arrived. | The train has left when we arrived.
+401 | If I had known | For an unreal past: if + had + past participle, would have + past participle. | If I had known, I would have come. | If I would have known, I would have come.
+402 | Unless, provided, in case | Unless means "if not", so don't add another negative. Provided means "only if". In case means "because it might happen". Mixed conditionals join a past cause to a present result. | Unless you hurry, you'll be late. | Unless you don't hurry, you'll be late.
+403 | Passives in every tense | Only "be" changes tense: is being done, has been done, will be done, must be done. | The road is being repaired. | The road is been repaired.
+404 | Have something done | Have or get + object + past participle means someone else does it for you. | I had my hair cut. | I had cut my hair at the salon.
+405 | Should have, must have | Modal + have + past participle looks back: should have (it was a mistake not to), must have (I'm sure it happened), could have (it was possible). | You should have told me. | You should had told me.
+406 | Extra information clauses | A clause that only adds information takes commas, and uses who or which, never that. "Which" can refer to the whole idea before it. | My brother, who lives in Pune, is a doctor. | My brother, that lives in Pune, is a doctor.
+407 | Will have done, will be doing | Will be + -ing: in progress at a future moment. Will have + past participle: finished before a future moment. | By June I will have finished. | By June I will finish already.
+408 | Wish and if only | Wish + past for the present, wish + had done for the past, wish + would for things you want to change in others. | I wish I knew the answer. | I wish I know the answer.
+409 | Be used to, get used to | Be used to + noun or -ing means it is normal for you; get used to means it is becoming normal. Not the same as "used to do". | I'm used to waking early. | I'm used to wake early.
+410 | Despite, however, whereas | Despite and in spite of take a noun or -ing. Although and whereas take a clause. However starts a new sentence, with a comma. | Despite the rain, we went out. | Despite it rained, we went out.
+411 | Suggest, insist, recommend | Suggest and recommend take -ing or a that-clause, never "to". Insist takes on + -ing. Advise and warn take someone + to. | She suggested taking a taxi. | She suggested to take a taxi.
+412 | Articles in general statements | No article when you mean something in general: life is short, dogs are loyal. Use "the" for one specific case, groups like the rich, and instruments or inventions. | Honesty is important. | The honesty is important.
+413 | Phrasal verbs and their objects | With a pronoun, separable phrasal verbs must split: turn it off. Others never split: look after him. | Please turn it off. | Please turn off it.
+414 | Words that get mixed up | Pairs such as affect and effect, rise and raise, lie and lay, lose and loose have different jobs. Check what the sentence needs. | The rain affected our plans. | The rain effected our plans.
+415 | Words that go together | Some words have fixed partners. Rain is heavy, not strong; coffee is strong, not powerful; you catch a cold and break a promise. | We had heavy rain. | We had strong rain.
+416 | Polite indirect questions | After "Do you know", "Could you tell me", "I wonder", use normal word order, without do or did. | Could you tell me where the station is? | Could you tell me where is the station?
+501 | Never have I seen | After a negative or limiting opener (never, rarely, not only, only then) put the auxiliary before the subject. | Rarely have I seen such talent. | Rarely I have seen such talent.
+502 | What I need is | Split a sentence to point at one part: "What I need is sleep", "It was Priya who called". | It was the noise that woke me. | It was the noise woke me.
+503 | Walking home, I saw | A participle clause shares its subject with the main clause. -ing is active, the past participle is passive, having done is earlier. | Having finished, she left. | Having finish, she left.
+504 | It is vital that he be | After demand, insist, recommend, essential, vital and similar, formal English uses the base verb for every person. | It is vital that he be told. | It is vital that he to be told.
+505 | Needn't have, might as well | Needn't have done: you did it but it wasn't necessary. Didn't need to: it wasn't necessary. Might as well: there is no better choice. | You needn't have waited. | You needn't had waited.
+506 | So do I, neither do I | Avoid repeating with so, neither, do, one and to. Neither + auxiliary + subject agrees with a negative. | "I don't smoke." "Neither do I." | "I don't smoke." "Neither I do."
+507 | Formal or informal | Formal writing prefers single verbs (postpone, not put off), full forms and neutral words. Match the word to the situation. | We regret to inform you of the delay. | Sorry to say it's gonna be late, sir.
+508 | He is said to be | Report what people say without naming them: "is said to be" for now, "is said to have been" for earlier. | She is said to have left the country. | She is said that she left the country.
+509 | Few, a few, either, neither, none | "Few" and "little" mean almost none; "a few" and "a little" mean some. Both, either, neither are for two; all, any, none are for more. | Neither of the two answers is right. | Neither of the three answers is right.
+510 | Likely to, bound to, tend to | Bound to: certain. Likely to: probable. Tend to: usually. Due to: scheduled. Supposed to: expected. | Prices are likely to rise. | Prices are probable to rise.
+511 | Harder fixed prepositions | Accuse someone of, object to, result in, deprive of, capable of, consist of, comply with. After any preposition use -ing. | He was accused of lying. | He was accused for lying.
+512 | Hence, albeit, whereby | Formal links: moreover adds, nevertheless contrasts, hence and thus give a result, albeit means "although it is", whereas compares. | It was a useful, albeit short, meeting. | It was useful, hence short, meeting.
+513 | Building words | Endings show the job of a word: -tion, -ness, -ity make nouns; -ive, -ous, -able adjectives; -ly adverbs. Prefixes change the meaning: un-, mis-, over-. | Her decision was sensible. | Her decide was sensible.
+514 | It's time, I'd rather | A past form can mean distance, not time: "It's time we left", "I'd rather you didn't", "Suppose you won". | It's high time we left. | It's high time we will leave.
+601 | Had I known | Formal conditionals drop "if" and invert: Had I known, Should you need, Were it not for. | Should you need help, call us. | Should you will need help, call us.
+602 | Was to have, about to, by the time | "Is to" states an arrangement or order; "was to have done" is a plan that failed; "was about to" is the moment before. Match both halves of the sentence. | She was about to leave when it rang. | She was about leaving when it rang.
+603 | Rare fixed prepositions | At odds with, on behalf of, in keeping with, to the detriment of, averse to, oblivious to: one preposition can be wrong and sound almost right. | He is averse to risk. | He is averse from risk.
+604 | Near twins | Economic and economical, historic and historical, imply and infer, disinterested and uninterested: small differences that careful readers notice. | A small car is more economical. | A small car is more economic to run.
+605 | Idiomatic partners | Advanced fixed pairs: bear in mind, foregone conclusion, vested interest, draw a distinction, bitterly disappointed. | The result was a foregone conclusion. | The result was a forgone finish.
+606 | Joining sentences | Two full sentences need a full stop, a semicolon or a joining word; a comma alone is not enough. A colon introduces what the first part promised. | It was late; we went home. | It was late, we went home.
+607 | Tricky agreement | "The number of" is singular, "a number of" is plural. With "neither... nor" the verb agrees with the nearer subject. Ignore phrases between subject and verb. | The number of cases is falling. | The number of cases are falling.
+608 | Who is doing it? | An opening phrase must describe the subject that follows. If it doesn't, the sentence says something absurd. | Walking in, I saw a snake. | Walking in, a snake was seen.
+609 | Much as, however hard, as if | Strong concession: much as I like it, however hard he tries, try as she might, be that as it may. | However hard he tried, he failed. | However he tried hard, he failed.
+610 | No sooner, hardly, little | "No sooner... than", "hardly... when", "not until... did", "little did": the opener inverts the verb, and each has its own partner. | No sooner had I sat down than it rang. | No sooner I had sat down when it rang.

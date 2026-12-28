@@ -46,11 +46,12 @@ import com.muthukumar.fluency.EnglishNav
 import com.muthukumar.fluency.Tab
 import com.muthukumar.fluency.data.ContentDb
 import com.muthukumar.fluency.data.EnglishRepository
+import com.muthukumar.fluency.data.Level
 import com.muthukumar.fluency.data.Tip
 import com.muthukumar.fluency.data.Word
+import com.muthukumar.fluency.domain.LessonRequest
 import com.muthukumar.fluency.domain.LessonType
 import com.muthukumar.fluency.domain.TextKit
-import com.muthukumar.fluency.ui.components.ChunkyButton
 import com.muthukumar.fluency.ui.components.GoalRing
 import com.muthukumar.fluency.ui.components.Pill
 import com.muthukumar.fluency.ui.components.SoftCard
@@ -73,10 +74,10 @@ fun HomeScreen(nav: EnglishNav, onTab: (Tab) -> Unit) {
     val settings by repo.settings.collectAsStateWithLifecycle()
     var wotd by remember { mutableStateOf<Word?>(null) }
     var tip by remember { mutableStateOf<Tip?>(null) }
-    LaunchedEffect(progress.today) {
+    LaunchedEffect(progress.today, progress.level) {
         withContext(Dispatchers.IO) {
             val db = ContentDb.get(context)
-            wotd = db.wordOfTheDay(progress.today)
+            wotd = db.wordOfTheDay(progress.today, (progress.level + 1).coerceAtMost(6))
             tip = db.tips().let { if (it.isEmpty()) null else it[(progress.today % it.size).toInt()] }
         }
     }
@@ -109,54 +110,38 @@ fun HomeScreen(nav: EnglishNav, onTab: (Tab) -> Unit) {
 
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Spacer(Modifier.height(4.dp))
-            // ---- daily goal hero
-            SoftCard(Modifier.fillMaxWidth().appear(0), tint = MaterialTheme.colorScheme.primary) {
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        GoalRing(progress.todayXp.toFloat() / settings.dailyGoal, Modifier.size(104.dp)) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                if (goalDone) {
-                                    Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(36.dp))
-                                } else {
-                                    Text("${progress.todayXp}", style = MaterialTheme.typography.headlineMedium)
-                                    Text("/ ${settings.dailyGoal} XP", style = MaterialTheme.typography.labelSmall, color = Sefira.TextDim)
-                                }
-                            }
-                        }
-                        Spacer(Modifier.width(18.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(if (goalDone) "Goal reached!" else "Daily goal", style = MaterialTheme.typography.titleLarge)
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                when {
-                                    goalDone -> "Amazing work today. Extra practice still counts."
-                                    progress.todayXp == 0 -> "One lesson takes about 5 minutes."
-                                    else -> "${settings.dailyGoal - progress.todayXp} XP to go — you're nearly there."
-                                },
-                                style = MaterialTheme.typography.bodyMedium, color = Sefira.TextDim,
-                            )
-                        }
+            // ---- daily goal
+            SoftCard(Modifier.fillMaxWidth().appear(0), tint = MaterialTheme.colorScheme.primary, padding = 14.dp) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    GoalRing(progress.todayXp.toFloat() / settings.dailyGoal, Modifier.size(64.dp), stroke = 7.dp) {
+                        if (goalDone) Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+                        else Text("${progress.todayXp}", style = MaterialTheme.typography.titleMedium)
                     }
-                    Spacer(Modifier.height(18.dp))
-                    ChunkyButton(
-                        if (progress.todayXp == 0) "Start today's lesson" else "Next lesson",
-                        { nav.startLesson(LessonType.DAILY, null) },
-                        Modifier.fillMaxWidth(),
-                    )
+                    Spacer(Modifier.width(16.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(if (goalDone) "Goal reached!" else "Daily goal", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            if (goalDone) "${progress.todayXp} XP today. Extra practice still counts."
+                            else "${settings.dailyGoal - progress.todayXp} of ${settings.dailyGoal} XP to go",
+                            style = MaterialTheme.typography.bodyMedium, color = Sefira.TextDim,
+                        )
+                    }
                 }
             }
 
-            WeekStrip(progress.days.filterValues { it.xp > 0 }.keys, progress.today, Modifier.appear(1))
+            Ladder(progress.path, nav.startLesson, Modifier.appear(1))
+
+            WeekStrip(progress.days.filterValues { it.xp > 0 }.keys, progress.today, Modifier.appear(2))
 
             // ---- reviews
-            if (progress.dueCount > 0) {
-                SoftCard(Modifier.fillMaxWidth().appear(2), tint = Sefira.Sky, onClick = { nav.startLesson(LessonType.REVIEW, null) }) {
+            if (progress.reviewCount > 0) {
+                SoftCard(Modifier.fillMaxWidth().appear(2), tint = Sefira.Sky, onClick = { nav.startLesson(LessonRequest(LessonType.REVIEW)) }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconBlob(Icons.Rounded.Replay, Sefira.Sky)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("${progress.dueCount} word${if (progress.dueCount == 1) "" else "s"} to review", style = MaterialTheme.typography.titleMedium)
-                            Text("Refresh them before they fade", style = MaterialTheme.typography.bodySmall, color = Sefira.TextDim)
+                            Text("${progress.reviewCount} to review", style = MaterialTheme.typography.titleMedium)
+                            Text("Words and phrases you missed or added", style = MaterialTheme.typography.bodySmall, color = Sefira.TextDim)
                         }
                         Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = Sefira.Sky)
                     }
@@ -197,11 +182,11 @@ fun HomeScreen(nav: EnglishNav, onTab: (Tab) -> Unit) {
             Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 10.dp).appear(5),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            listOf(LessonType.GRAMMAR, LessonType.SPEAK, LessonType.SPELL, LessonType.IDIOMS, LessonType.BUILD).forEach { t ->
+            listOf(LessonType.VOCAB, LessonType.DICTATION, LessonType.SPEAK, LessonType.IDIOMS, LessonType.BUILD).forEach { t ->
                 val look = practiceLook(t)
                 Column(
                     Modifier.width(132.dp).clip(RoundedCornerShape(22.dp)).background(look.color.copy(alpha = 0.14f))
-                        .pressable({ nav.startLesson(t, null) }).padding(14.dp),
+                        .pressable({ nav.startLesson(LessonRequest(t)) }).padding(14.dp),
                 ) {
                     IconBlob(look.icon, look.color, 40.dp)
                     Spacer(Modifier.height(12.dp))
@@ -279,6 +264,6 @@ fun IconBlob(icon: androidx.compose.ui.graphics.vector.ImageVector, color: andro
 @Composable
 internal fun LevelPill(level: Int?) {
     if (level == null) return
-    val l = com.muthukumar.fluency.data.Level.of(level)
-    Pill(l.title, listOf(Sefira.Green, Sefira.Sky, Sefira.Violet, Sefira.Pink)[l.number - 1])
+    val l = Level.of(level)
+    Pill(l.name, listOf(Sefira.Green, Sefira.Teal, Sefira.Sky, Sefira.Violet, Sefira.Pink, Sefira.Amber)[l.number - 1])
 }

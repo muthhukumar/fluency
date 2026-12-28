@@ -65,12 +65,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.muthukumar.fluency.design.Sefira
 import com.muthukumar.fluency.design.readableOn
 import com.muthukumar.fluency.speech.Voice
@@ -380,4 +382,11 @@ private class Piece(val vx: Float, val vy: Float, val color: Color, val spin: Fl
 @Composable
 fun StatRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), content = content)
+}
+
+/** A one-line label in a narrow tile. It keeps its size with a large font setting, because it would be cut off instead. */
+@Composable
+fun TileLabel(text: String, size: Int, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
+    val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    Text(text, modifier, color = color, fontSize = (size / scale).sp, letterSpacing = 0.sp, maxLines = 1, softWrap = false)
 }

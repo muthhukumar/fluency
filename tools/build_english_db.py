@@ -3,6 +3,9 @@
 Builds app/src/main/assets/english.db — everything the Fluency app
 needs, bundled so the app works fully offline.
 
+To add questions, phrases or words you don't need this script or its downloads:
+see content/HOW_TO_ADD_CONTENT.md and content.py.
+
 Sources (download into a data dir, then pass it as the first argument):
   wn.xml        Open English WordNet 2025 (CC BY 4.0)
                 https://github.com/globalwordnet/english-wordnet/releases/download/2025-edition/english-wordnet-2025.xml.gz
@@ -13,16 +16,19 @@ Sources (download into a data dir, then pass it as the first argument):
   eng.tsv       Tatoeba English sentences (CC BY 2.0 FR)
                 https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences.tsv.bz2
 
-  WordNet 3.0 via NLTK (sense frequency counts, used to pick each word's most common meaning)
+  WordNet 3.0 via NLTK (sense frequency counts, used to list a word's most common part of speech first)
                 pip install nltk && python -m nltk.downloader -d <data-dir>/nltk_data wordnet
 
-Hand-written lessons (idioms, phrasal verbs, grammar, confusables) live in ./content.
+content/senses.tsv lists the words to learn, each with the meaning that is taught and sentences that use the word
+in exactly that meaning. Everything written by hand lives in ./content and is added by content.py.
 
-Usage: python -I build_english_db.py <data-dir> [<out.db>]   (with nltk installed)
+The IDs of words, sentences and sound pairs are read from the database that is there now and never move, because
+the learner's progress is stored under them.
+
+Usage: python build_english_db.py <data-dir> [<out.db>]   (with nltk installed)
 """
-import json
+import hashlib
 import os
-import random
 import re
 import sqlite3
 import sys
@@ -30,23 +36,40 @@ import xml.etree.ElementTree as ET
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import content  # noqa: E402  (tools/content.py)
 DATA = sys.argv[1]
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "..", "app", "src", "main", "assets", "english.db")
 
-DB_VERSION = 1
+DB_VERSION = 2
 
-# Learning levels by spoken-frequency rank.
-LEVELS = [(1, 800, 3000), (2, 3000, 7000), (3, 7000, 14000), (4, 14000, 40000)]
+# Levels A1 to C2 by spoken-frequency rank: a word belongs to the first level whose limit it is under.
+WORD_LEVELS = [1500, 3000, 6000, 11000, 20000, 40000]
+# Practice sentences: (most words, rank of the rarest word) for each level.
+SENTENCE_LEVELS = [(6, 1000), (8, 2500), (10, 5000), (12, 9000), (13, 16000), (14, 40000)]
+SENTENCES_PER_LEVEL = 1000
 
-BAD_DEF = re.compile(
-    r"\b(obscene|vulgar|offensive|derogatory|disparaging|slur|slang|sexual|genital|"
-    r"copulat|intercourse|prostitut|feces|faeces|excrement|urinat|masturbat|penis|vagina|"
-    r"breast|buttocks|testicle|semen|orgasm|erotic|porn|homosexual|racist|nigger)\w*", re.I)
-BLOCK = set("""
-fuck fucking shit bitch bastard damn crap ass arse piss dick cock pussy cunt slut whore
-fag faggot retard bloody bugger wank wanker twat prick boob boobs tit tits nude naked sex sexy
-horny kinky rape raped rapist drug drugs cocaine heroin kill killer murder suicide
-""".split())
+# Never in a practice sentence or a sound pair.
+BLOCK = re.compile(
+    r"\b(fuck\w*|shit\w*|bitch\w*|bastard\w*|damn\w*|crap|ass|asses|arse|piss\w*|dick|cocks?|pussy|cunt|slut|whore\w*|"
+    r"fag\w*|retard\w*|bugger|wank\w*|twat|prick|boobs?|tits?|nude\w*|naked|sex\w*|horny|kinky|rap(e[ds]?|ing|ists?)|"
+    r"drugs?|cocaine|heroin|kill\w*|murder\w*|suicid\w*|corpse|dead|die[ds]?|dying|death\w*|gun\w*|shot|shoot\w*|"
+    r"blood\w*|bomb\w*|terroris\w*|hitler|nazis?|jews?|muslims?|negro\w*|gay|lesbian|penis|vagina|breasts?|toilet|"
+    r"hang(ed)?|stab\w*|hell|devil|drunk\w*|poison\w*|abortion|pregnan\w*|virgin\w*|slave\w*|torture\w*)\b", re.I)
+
+# Sounds that are easy to mix up, by ARPAbet name, with the label the app shows.
+CONTRASTS = [
+    ("V", "W", "v / w"), ("TH", "T", "θ / t"), ("DH", "D", "ð / d"), ("Z", "S", "z / s"), ("Z", "JH", "z / dʒ"),
+    ("S", "SH", "s / ʃ"), ("SH", "CH", "ʃ / tʃ"), ("F", "P", "f / p"), ("B", "V", "b / v"), ("P", "B", "p / b"),
+    ("T", "D", "t / d"), ("K", "G", "k / ɡ"), ("L", "R", "l / r"), ("IH", "IY", "ɪ / iː"), ("AE", "EH", "æ / e"),
+    ("AE", "AH", "æ / ʌ"), ("AA", "AH", "ɑ / ʌ"), ("UH", "UW", "ʊ / uː"), ("EH", "EY", "e / eɪ"), ("AO", "OW", "ɔ / oʊ"),
+]
+PAIRS_PER_CONTRAST = 14
+# Said differently in British and American English, or too rare to know.
+NOT_PAIRED = {"wrath", "mom", "mommy", "wai", "maw", "sec", "soccer"}
+# v and w differ in few common words, so these fill up what the search leaves out.
+MORE_PAIRS = [("v / w", "vest", "west"), ("v / w", "vow", "wow"), ("v / w", "viper", "wiper"), ("v / w", "vent", "went"),
+              ("v / w", "vile", "while"), ("v / w", "veal", "wheel")]
 
 # ---------------------------------------------------------------- pronunciation
 ARPA = {
@@ -94,17 +117,43 @@ def arpa_to_ipa(phones):
 
 
 def load_cmu():
+    """word -> its sounds, by ARPAbet name; and the words that can be said in more than one way."""
     d = {}
+    several = set()
     with open(os.path.join(DATA, "cmudict.dict"), encoding="utf-8") as f:
         for line in f:
             parts = line.split("#")[0].split()
-            if not parts:
-                continue
-            w = parts[0]
-            if "(" in w:
-                continue
-            d[w.lower()] = arpa_to_ipa(parts[1:])
-    return d
+            if parts and "(" in parts[0]:
+                several.add(parts[0].split("(")[0].lower())
+            elif parts:
+                d[parts[0].lower()] = tuple(parts[1:])
+    return d, several
+
+
+def sound_pairs(cmu, words):
+    """Pairs of [words] (most common first) that differ in one sound of CONTRASTS and nothing else."""
+    by_sounds = {}
+    for w in words:
+        if w in cmu and len(cmu[w]) <= 6:
+            by_sounds.setdefault(cmu[w], w)
+    rank = {w: i for i, w in enumerate(words)}
+    out = []
+    for a, b, label in CONTRASTS:
+        found = []
+        for sounds, w in by_sounds.items():
+            for i, s in enumerate(sounds):
+                if s.rstrip("012") != a:
+                    continue
+                other = by_sounds.get(sounds[:i] + (b + s[len(a):],) + sounds[i + 1:])
+                if other and other != w:
+                    found.append((max(rank[w], rank[other]), w, other))
+        used = defaultdict(int)
+        for _, x, y in sorted(found):
+            if used[x] < 2 and used[y] < 2 and sum(o[0] == label for o in out) < PAIRS_PER_CONTRAST:
+                used[x] += 1
+                used[y] += 1
+                out.append((label, x, y))
+    return out
 
 
 # ---------------------------------------------------------------- wordnet
@@ -165,22 +214,6 @@ def load_wn30():
     return wn30
 
 
-def primary_sense(wn30, word):
-    """(pos, definition, examples) of the word's most frequent meaning in WordNet 3.0."""
-    lemmas = [l for l in wn30.lemmas(word) if l.name().lower() == word]
-    if not lemmas:
-        return None
-    ok = [l for l in lemmas
-          if len(l.synset().definition().split()) >= 3 and word not in l.synset().definition().lower().split()]
-    if not ok:
-        return None
-    best = max(ok, key=lambda l: l.count())
-    if best.count() < 2:
-        best = ok[0]  # WordNet's own order: nouns, verbs, adjectives, adverbs, most common first
-    syn = best.synset()
-    return syn.pos(), syn.definition(), syn.examples(), best.count()
-
-
 def pos_weight(wn30, word):
     w = defaultdict(int)
     for l in wn30.lemmas(word):
@@ -189,38 +222,78 @@ def pos_weight(wn30, word):
 
 
 # ---------------------------------------------------------------- tatoeba
-SENT_OK = re.compile(r"^[A-Za-z0-9 ,.'?!\-\"]+$")
+SENT_OK = re.compile(r"^[A-Z][A-Za-z ,.'?!\-]+[.?!]$")
 TOKEN = re.compile(r"[A-Za-z']+")
+CAPITAL = re.compile(r"^(I|I'(m|ve|ll|d)|(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)days?|January|February|March|April|May|June|July|"
+                     r"August|September|October|November|December|English)$")
 
 
 def load_sentences():
-    out = []
-    seen = set()
+    """Every clean sentence without names, since spelling a stranger's name teaches nothing; and the names."""
+    texts = {}
+    middle = defaultdict(lambda: [0, 0])  # word -> times written small, times with a capital, inside a sentence
     with open(os.path.join(DATA, "eng.tsv"), encoding="utf-8") as f:
         for line in f:
             parts = line.rstrip("\n").split("\t")
             if len(parts) < 3:
                 continue
             s = parts[2].strip().replace("’", "'")
-            if not SENT_OK.match(s) or s in seen:
-                continue
-            words = s.split()
-            if not (4 <= len(words) <= 16):
-                continue
-            if s[0].islower() or s[-1] not in ".?!":
-                continue
-            low = {t.lower() for t in TOKEN.findall(s)}
-            if low & BLOCK:
-                continue
-            seen.add(s)
-            out.append(s)
+            tokens = TOKEN.findall(s)
+            for t in tokens[1:]:
+                middle[t.lower()][t[0].isupper()] += 1
+            if SENT_OK.match(s) and 4 <= len(s.split()) <= 14 and not re.search(r"[.?!] ", s) and not BLOCK.search(s):
+                texts.setdefault(s, tokens)
+    names = {t for t, (small, capital) in middle.items() if capital > small}
+    return {s: tokens for s, tokens in texts.items()
+            if not any(t[0].isupper() and not CAPITAL.match(t) for t in tokens[1:])
+            and (tokens[0].lower() not in names or CAPITAL.match(tokens[0]))}, names
+
+
+def sentence_pool(sentences, freq):
+    """The practice sentences of each level. Picked by hash, so a rebuild keeps the ones that were there."""
+    levels = defaultdict(list)
+    for s, tokens in sentences.items():
+        rarest = max(freq.get(t.lower(), 99999) for t in tokens)
+        n = len(s.split())
+        level = next((i for i, (most, rank) in enumerate(SENTENCE_LEVELS, 1) if n <= most and rarest < rank), None)
+        if level:
+            levels[level].append(s)
+    return [(level, s) for level in sorted(levels)
+            for s in sorted(levels[level], key=lambda s: hashlib.md5(s.encode()).digest())[:SENTENCES_PER_LEVEL]]
+
+
+def load_learning():
+    """word -> (synset id, sentences) from content/senses.tsv."""
+    out = {}
+    for _, line in content.lines("senses.tsv"):
+        word, synset, *sentences = line.split("\t")
+        out[word] = (synset, [s for s in sentences if s])
     return out
+
+
+def old_ids():
+    """The IDs already given out: word -> id, sentence -> id, (contrast, a, b) -> id, and the counters in meta."""
+    if not os.path.exists(OUT):
+        return {}, {}, {}, []
+    db = sqlite3.connect(OUT)
+    words = {w: i for i, w in db.execute("SELECT id, word FROM word")}
+    known = {r[0] for r in db.execute("SELECT name FROM sqlite_master")}
+    pairs = {(c, a, b): i for i, c, a, b in db.execute("SELECT id, contrast, a, b FROM sound_pair")} if "sound_pair" in known else {}
+    # Version 1 kept no record of which sentences were asked, so its IDs mean nothing.
+    sentences = {t: i for i, t in db.execute("SELECT id, text FROM sentence")} if pairs else {}
+    meta = [(k, v) for k, v in db.execute("SELECT k, v FROM meta") if k.startswith("last_")]
+    db.close()
+    return words, sentences, pairs, meta
 
 
 # ---------------------------------------------------------------- build
 def main():
-    random.seed(42)
-    cmu = load_cmu()
+    course, err = content.read_all()
+    if err:
+        sys.exit("\n".join(err))
+    learning = load_learning()
+    ids_word, ids_sentence, ids_pair, meta = old_ids()
+    cmu, several = load_cmu()
     wn30 = load_wn30()
     entries, synsets, sense_owner, antonym_pairs = load_wordnet()
 
@@ -242,10 +315,6 @@ def main():
         w["forms"].update(e["forms"])
 
     words = sorted(by_word.values(), key=lambda w: (w["word"].lower(), w["word"]))
-    word_id = {}
-    for i, w in enumerate(words, 1):
-        w["id"] = i
-        word_id[w["word"]] = i
 
     # Antonyms at word level, per synset.
     ant = defaultdict(set)  # (word, synset) -> antonym words
@@ -261,10 +330,12 @@ def main():
     for e in entries:
         member_word[f"oewn-{e['word']}-{e['pos']}"] = e["word"]
 
-    if os.path.exists(OUT):
-        os.remove(OUT)
+    # Built beside the old file and swapped in at the end: a failed build must not lose the IDs.
+    fresh = OUT + ".new"
+    if os.path.exists(fresh):
+        os.remove(fresh)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    db = sqlite3.connect(OUT)
+    db = sqlite3.connect(fresh)
     c = db.cursor()
     c.executescript("""
         CREATE TABLE meta (k TEXT PRIMARY KEY, v TEXT);
@@ -273,185 +344,82 @@ def main():
         CREATE TABLE sense (word_id INTEGER, ord INTEGER, pos TEXT, def TEXT, examples TEXT,
                             synonyms TEXT, antonyms TEXT);
         CREATE TABLE form (form TEXT, word_id INTEGER);
-        CREATE TABLE learn (word_id INTEGER PRIMARY KEY, level INTEGER, rank INTEGER,
-                            pos TEXT, def TEXT, example TEXT, sentences TEXT);
-        CREATE TABLE sentence (id INTEGER PRIMARY KEY, text TEXT, words INTEGER, difficulty INTEGER);
-        CREATE TABLE idiom (id INTEGER PRIMARY KEY, kind TEXT, phrase TEXT, meaning TEXT, example TEXT);
-        CREATE TABLE grammar (id INTEGER PRIMARY KEY, topic TEXT, prompt TEXT, answer TEXT,
-                              options TEXT, explain TEXT);
-        CREATE TABLE tip (id INTEGER PRIMARY KEY, title TEXT, body TEXT);
+        CREATE TABLE learn (word_id INTEGER PRIMARY KEY, level INTEGER, rank INTEGER, pos TEXT, def TEXT,
+                            example TEXT, sentences TEXT, topic TEXT, synonyms TEXT);
+        CREATE TABLE sentence (id INTEGER PRIMARY KEY, text TEXT, level INTEGER);
+        CREATE TABLE sound_pair (id INTEGER PRIMARY KEY, contrast TEXT, a TEXT, b TEXT, ipa_a TEXT, ipa_b TEXT);
     """)
+    c.executemany("INSERT INTO meta VALUES (?,?)", meta)
+
+    def ipa(word):
+        return arpa_to_ipa(cmu[word]) if word in cmu else None
 
     print("writing dictionary…")
-    for w in words:
+    taught = defaultdict(int)
+    for id_, w in content.ids(ids_word, lambda w: w["word"], words, "last_word_id", db):
         word = w["word"]
         low = word.lower()
-        ipa_us = (cmu.get(low) if " " not in word else None) or w["ipa_us"] or w["ipa"]
-        ipa_gb = w["ipa_gb"]
         rank = freq.get(low) if word == low else None
-        c.execute("INSERT INTO word VALUES (?,?,?,?,?,?,NULL)", (w["id"], word, low, ipa_us, ipa_gb, rank))
-        ord_ = 0
+        level = None
         weights = pos_weight(wn30, low) if word == low else {}
         w["groups"].sort(key=lambda g: -weights.get(g["pos"].replace("s", "a"), 0))
-        for g in w["groups"]:
-            for sid, syn in g["senses"]:
-                s = synsets.get(syn)
-                if not s:
-                    continue
-                syns = [member_word.get(m) for m in s["members"]]
-                syns = [x for x in syns if x and x != word][:6]
-                ants = sorted(ant.get((word, syn), ()))[:4]
-                c.execute("INSERT INTO sense VALUES (?,?,?,?,?,?,?)", (
-                    w["id"], ord_, POS_NAME.get(g["pos"], g["pos"]), s["def"],
-                    "\n".join(s["examples"][:3]), ", ".join(syns), ", ".join(ants)))
-                ord_ += 1
+        senses = [(g["pos"], syn, synsets[syn]) for g in w["groups"] for _, syn in g["senses"] if syn in synsets]
+        synset, sentences = learning.pop(word, (None, []))
+        if synset:
+            # The meaning that is taught is also the one the dictionary shows first.
+            senses.sort(key=lambda s: s[1] != synset)
+            pos, first, s = senses[0]
+            if first != synset:
+                sys.exit(f"senses.tsv: {word} has no meaning {synset}")
+            level = next(i for i, most in enumerate(WORD_LEVELS, 1) if rank < most)
+            taught[level] += 1
+            c.execute("INSERT INTO learn VALUES (?,?,?,?,?,?,?,?,?)", (
+                id_, level, rank, POS_NAME.get(pos, pos), s["def"], "", "\n".join(sentences), s["lexfile"],
+                ", ".join(m for m in (member_word.get(m) for m in s["members"]) if m and m != word)))
+        c.execute("INSERT INTO word VALUES (?,?,?,?,?,?,?)", (
+            id_, word, low, (ipa(low) if " " not in word else None) or w["ipa_us"] or w["ipa"], w["ipa_gb"], rank, level))
+        for ord_, (pos, syn, s) in enumerate(senses):
+            syns = [m for m in (member_word.get(m) for m in s["members"]) if m and m != word][:6]
+            c.execute("INSERT INTO sense VALUES (?,?,?,?,?,?,?)", (
+                id_, ord_, POS_NAME.get(pos, pos), s["def"], "\n".join(s["examples"][:3]), ", ".join(syns),
+                ", ".join(sorted(ant.get((word, syn), ()))[:4])))
         for f in w["forms"]:
-            c.execute("INSERT INTO form VALUES (?,?)", (f.lower(), w["id"]))
+            c.execute("INSERT INTO form VALUES (?,?)", (f.lower(), id_))
+    if learning:
+        sys.exit(f"senses.tsv: not in WordNet: {', '.join(learning)}")
+    print("words to learn per level:", dict(sorted(taught.items())))
     c.execute("CREATE INDEX word_lower ON word(lower)")
+    c.execute("CREATE INDEX word_ipa ON word(ipa) WHERE ipa IS NOT NULL AND rank IS NOT NULL")
     c.execute("CREATE INDEX sense_word ON sense(word_id, ord)")
     c.execute("CREATE INDEX form_form ON form(form)")
 
-    # ------------------------------------------------ learning list
-    print("choosing learning words…")
-    lemma_lower = {w["word"]: w for w in words if w["word"] == w["word"].lower()}
-    irregular = {}
-    for w in words:
-        for f in w["forms"]:
-            irregular.setdefault(f.lower(), w["word"])
+    print("choosing practice sentences…")
+    sentences, names = load_sentences()
+    pool = sentence_pool(sentences, freq)
+    for i, (level, s) in content.ids(ids_sentence, lambda p: p[1], pool, "last_sentence_id", db):
+        c.execute("INSERT INTO sentence VALUES (?,?,?)", (i, s, level))
+    print("sentences per level:", {n: sum(p[0] == n for p in pool) for n in range(1, 7)}, "of", len(sentences))
 
-    def base_of(t):
-        if t in irregular and irregular[t] != t:
-            return irregular[t]
-        cands = []
-        if t.endswith("ies"):
-            cands.append(t[:-3] + "y")
-        if t.endswith("es"):
-            cands.append(t[:-2])
-        if t.endswith("s") and not t.endswith("ss"):
-            cands.append(t[:-1])
-        if t.endswith("ied"):
-            cands.append(t[:-3] + "y")
-        if t.endswith("ed"):
-            cands += [t[:-2], t[:-1], t[:-3] if len(t) > 4 and t[-3] == t[-4] else None]
-        if t.endswith("ing"):
-            cands += [t[:-3], t[:-3] + "e", t[:-4] if len(t) > 5 and t[-4] == t[-5] else None]
-        for b in cands:
-            if b and b in lemma_lower and b != t:
-                return b
-        return None
+    # Only everyday words that a voice says in just one way.
+    entries_low = {w["word"] for w in words}
+    common = [w for w, r in sorted(freq.items(), key=lambda kv: kv[1])
+              if r < 20000 and w in entries_low and w not in several and w not in names and w.isalpha() and len(w) > 2
+              and w not in NOT_PAIRED and not BLOCK.search(w)]
+    pairs = sound_pairs(cmu, common) + MORE_PAIRS
+    for i, (label, a, b) in content.ids(ids_pair, lambda p: p, pairs, "last_sound_id", db):
+        c.execute("INSERT INTO sound_pair VALUES (?,?,?,?,?,?)", (i, label, a, b, ipa(a), ipa(b)))
+    print("sound pairs:", len(pairs))
 
-    sentences = load_sentences()
-    print(f"{len(sentences)} clean sentences")
-
-    learn = []
-    for t, r in sorted(freq.items(), key=lambda kv: kv[1]):
-        if r < LEVELS[0][1] or r >= LEVELS[-1][2]:
-            continue
-        if not t.isalpha() or len(t) < 3 or t in BLOCK or t not in lemma_lower:
-            continue
-        w = lemma_lower[t]
-        has_adj = any(g["pos"] in ("a", "s") for g in w["groups"])
-        b = base_of(t)
-        if b and not has_adj and freq.get(b, 10 ** 9) < r:
-            continue
-        prim = primary_sense(wn30, t)
-        if not prim or prim[3] == 0:
-            # No usage data (often a British spelling such as "centre"): fall back to Open
-            # English WordNet's first sense of the word's main part of speech.
-            prim = None
-            for g in w["groups"]:
-                for _, syn in g["senses"][:3]:
-                    d = synsets[syn]["def"]
-                    if len(d.split()) >= 3 and t not in d.lower().split() and not re.search(r"\b[A-Z][a-z]", d):
-                        prim = (g["pos"], d, synsets[syn]["examples"], 0)
-                        break
-                if prim:
-                    break
-        if not prim:
-            continue
-        pos, definition, examples, _ = prim
-        if BAD_DEF.search(definition) or any(
-                BAD_DEF.search(synsets[syn]["def"]) for gg in w["groups"] for _, syn in gg["senses"][:2]):
-            continue
-        level = next(l for l, lo, hi in LEVELS if lo <= r < hi)
-        ex = next((x for x in examples if re.search(rf"\b{re.escape(t)}", x, re.I)), "")
-        learn.append({"id": w["id"], "word": t, "level": level, "rank": r,
-                      "pos": POS_NAME.get(pos, pos), "def": definition, "example": ex})
-
-    # Natural example sentences from Tatoeba for every learning word.
-    by_token = defaultdict(list)
-    lw = {l["word"] for l in learn}
-    for s in sentences:
-        toks = {x.lower() for x in TOKEN.findall(s)}
-        for x in toks & lw:
-            if len(by_token[x]) < 40:
-                by_token[x].append(s)
-    for l in learn:
-        cands = sorted(by_token.get(l["word"], []), key=lambda s: (abs(len(s.split()) - 8), s))[:3]
-        l["sentences"] = "\n".join(cands)
-        c.execute("INSERT INTO learn VALUES (?,?,?,?,?,?,?)",
-                  (l["id"], l["level"], l["rank"], l["pos"], l["def"], l["example"], l["sentences"]))
-        c.execute("UPDATE word SET level=? WHERE id=?", (l["level"], l["id"]))
-    counts = defaultdict(int)
-    for l in learn:
-        counts[l["level"]] += 1
-    print("learning words per level:", dict(counts))
-
-    # ------------------------------------------------ practice sentences
-    def difficulty(s):
-        toks = [x.lower() for x in TOKEN.findall(s)]
-        ranks = sorted(freq.get(x, 60000) for x in toks)
-        hardest = ranks[-1] if ranks else 0
-        n = len(toks)
-        if n <= 6 and hardest < 2000:
-            return 1
-        if n <= 9 and hardest < 5000:
-            return 2
-        if n <= 12 and hardest < 12000:
-            return 3
-        return 4
-
-    pool = [s for s in sentences if 4 <= len(s.split()) <= 13]
-    random.shuffle(pool)
-    buckets = defaultdict(list)
-    for s in pool:
-        d = difficulty(s)
-        if len(buckets[d]) < 3000:
-            buckets[d].append(s)
-    sid = 0
-    for d in sorted(buckets):
-        for s in buckets[d]:
-            sid += 1
-            c.execute("INSERT INTO sentence VALUES (?,?,?,?)", (sid, s, len(s.split()), d))
-    print("sentences per difficulty:", {d: len(v) for d, v in buckets.items()})
-
-    # ------------------------------------------------ hand-written lessons
-    content = os.path.join(HERE, "content")
-    n = 0
-    for kind in ("idioms", "phrasal_verbs"):
-        with open(os.path.join(content, f"{kind}.json"), encoding="utf-8") as f:
-            for item in json.load(f):
-                n += 1
-                c.execute("INSERT INTO idiom VALUES (?,?,?,?,?)",
-                          (n, "idiom" if kind == "idioms" else "phrasal", item["phrase"], item["meaning"], item["example"]))
-    n = 0
-    for name in ("grammar", "confusables"):
-        with open(os.path.join(content, f"{name}.json"), encoding="utf-8") as f:
-            for item in json.load(f):
-                n += 1
-                assert item["answer"] in item["options"], item
-                assert "___" in item["prompt"], item
-                c.execute("INSERT INTO grammar VALUES (?,?,?,?,?,?)",
-                          (n, item.get("topic", "Confusing words" if name == "confusables" else "Grammar"),
-                           item["prompt"], item["answer"], json.dumps(item["options"]), item["explain"]))
-    with open(os.path.join(content, "tips.json"), encoding="utf-8") as f:
-        for i, item in enumerate(json.load(f), 1):
-            c.execute("INSERT INTO tip VALUES (?,?,?)", (i, item["title"], item["body"]))
-
+    # ------------------------------------------------ everything written by hand
+    old = sqlite3.connect(OUT) if os.path.exists(OUT) else None
+    content.apply(db, course, lambda w: (ipa(w), freq.get(w)), old)
+    if old:
+        old.close()
     c.execute("INSERT INTO meta VALUES ('version', ?)", (str(DB_VERSION),))
     db.commit()
     c.execute("VACUUM")
     db.close()
+    os.replace(fresh, OUT)
     print("wrote", OUT, os.path.getsize(OUT) // 1024, "KB")
 
 
