@@ -6,29 +6,29 @@ no cloud sync: the dictionary, lessons and progress all live on the phone.
 <table>
   <tr>
     <td align="center" valign="top" width="25%">
-      <img src="design/screenshots/today.webp" width="220" alt="Today screen with daily goal ring, next lesson button, week strip, review card, and word of the day">
+      <img src="design/screenshots/today.webp" width="220" alt="Today screen with the daily goal and a ladder of levels from A1 to C2, the current one open with a square per topic and a button for the next step">
       <br>
-      <sub><b>Today:</b> daily goal ring, next lesson, week strip, words due for review and word of the day.</sub>
+      <sub><b>Today:</b> the ladder from A1 to C2, the topics of your level and the one next step.</sub>
     </td>
     <td align="center" valign="top" width="25%">
-      <img src="design/screenshots/practice.webp" width="220" alt="Practice screen with tiles for word quiz, grammar, speaking, listen and spell, sentence builder, and confusing words">
+      <img src="design/screenshots/grammar.webp" width="220" alt="A missed grammar question with the right answer, the rule, and a right and a wrong example">
       <br>
-      <sub><b>Practice:</b> pick a skill for a short round: word quiz, grammar, speaking, listening, sentence building and more.</sub>
+      <sub><b>Try first:</b> after a mistake you see the rule, then new questions on it.</sub>
     </td>
     <td align="center" valign="top" width="25%">
-      <img src="design/screenshots/words.webp" width="220" alt="Words screen with offline search bar, filter chips, stage counts, and list of learned words">
+      <img src="design/screenshots/covered.webp" width="220" alt="Covered screen with one small square for every question and word, green when right, red when wrong">
       <br>
-      <sub><b>Words:</b> offline search over 120,000+ words, plus your learned words, saved words, idioms and phrasal verbs.</sub>
+      <sub><b>Covered:</b> a square for every question, word, phrase and sentence, and how the last answer went.</sub>
     </td>
     <td align="center" valign="top" width="25%">
-      <img src="design/screenshots/progress.webp" width="220" alt="Progress screen with streak and XP cards, weekly bar chart, and 16-week activity grid">
+      <img src="design/screenshots/progress.webp" width="220" alt="Progress screen with streak and XP cards, a level from A1 to C2 for every skill, and level test results">
       <br>
-      <sub><b>Progress:</b> streaks, total XP, words learned, weekly XP bars and a 16-week activity grid.</sub>
+      <sub><b>Progress:</b> your level in each skill and how it moved, level tests, streaks and activity.</sub>
     </td>
   </tr>
 </table>
 
-<p><sub>Screenshots come from the Android emulator and show made-up data.</sub></p>
+<p><sub>Screenshots come from a simulator and show made-up data.</sub></p>
 
 > [!IMPORTANT]
 > **This is a self-hosted template, not a hosted service.**
@@ -46,45 +46,44 @@ no cloud sync: the dictionary, lessons and progress all live on the phone.
 
 ## What's inside
 
-- **Today** — daily goal, word of the day, week strip and a five-minute daily lesson
-- **Practice** — word quiz, grammar, confusing words, idioms, phrasal verbs, listen & spell,
-  sentence builder and speaking
-- **Words** — offline search over 120,000+ words, senses, pronunciations, example sentences,
-  "my words" and saved words
-- **Progress** — streaks, XP, weekly and 16-week activity, vocabulary stages, accuracy by skill
-- Daily reminder (local alarm + notification), adjustable level/goal/voice, haptics
+- **A path from A1 to C2** — 88 topics with 1,837 questions. For every level:
+  1. **Check:** one question per topic finds what you don't know.
+  2. **Lessons** close those gaps. You try first; after a mistake you see the rule, then new questions
+     on it. A gap counts as closed for good only after a right answer on a later day.
+  3. **Test:** 85% on questions you have never seen opens the next level. You can open any level yourself.
+- **Practice** — word quiz, type the word, grammar, confusing words, idioms, phrasal verbs, listen & spell,
+  dictation, similar sounds, sentence builder, speaking, and recording yourself next to the phone's voice.
+  A question is not repeated while a new one is left, and rounds follow your level in that skill.
+- **Covered** — everything the app can ask, one square each: seen, right or wrong
+- **Words** — offline search over 120,000+ words that forgives misspellings, meanings, pronunciations and
+  examples. Any word can be added to your reviews. Words you get wrong come back; words you know don't.
+- **Look up in Fluency** — in the text selection menu of other apps
+- **Progress** — level per skill and its change, level tests, streaks, XP, weekly and 16-week activity
+- Backup to a file and back, American, British or Indian accent, daily reminder, haptics
 
 <table>
   <tr>
-    <td align="center" valign="top" width="50%">
-      <img src="design/screenshots/quiz.webp" width="240" alt="Word quiz screen showing the word bug with four meaning choices and correct answer feedback">
+    <td align="center" valign="top" width="33%">
+      <img src="design/screenshots/practice.webp" width="220" alt="Practice screen with tiles for word quiz, type the word, grammar, confusing words, listen and spell, dictation and more">
       <br>
-      <sub><b>Word quiz:</b> pick the meaning of a word, hear it spoken, and get instant feedback.</sub>
+      <sub><b>Practice:</b> twelve kinds of short rounds.</sub>
     </td>
-    <td align="center" valign="top" width="50%">
-      <img src="design/screenshots/grammar.webp" width="240" alt="Grammar exercise screen with a sentence choice, correct answer highlight, and short rule explanation">
+    <td align="center" valign="top" width="33%">
+      <img src="design/screenshots/words.webp" width="220" alt="Words screen with offline search bar, filter chips, stage counts, and the words in review">
       <br>
-      <sub><b>Grammar:</b> pick the right form in a sentence and read a short explanation right away.</sub>
+      <sub><b>Words:</b> search, words in review, saved words, idioms and phrasal verbs.</sub>
     </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" width="50%">
-      <img src="design/screenshots/word.webp" width="240" alt="Word entry screen for resilient with IPA pronunciation, audio buttons, meanings, synonyms, and example sentences">
+    <td align="center" valign="top" width="33%">
+      <img src="design/screenshots/word.webp" width="220" alt="Word entry screen for resilient with pronunciation, audio buttons, meanings and synonyms">
       <br>
-      <sub><b>Word entry:</b> pronunciation, normal and slow audio, meanings, synonyms, example sentences and bookmarking.</sub>
-    </td>
-    <td align="center" valign="top" width="50%">
-      <img src="design/screenshots/skills.webp" width="240" alt="Progress screen scrolled down to show the 16-week grid, vocabulary stage bar, and accuracy by skill bars">
-      <br>
-      <sub><b>Vocabulary &amp; skills:</b> how many words are at each stage and your accuracy in each skill.</sub>
+      <sub><b>Word entry:</b> pronunciation, normal and slow audio, meanings, synonyms and examples.</sub>
     </td>
   </tr>
 </table>
 
 The 34 MB read-only dictionary (`app/src/main/assets/english.db`) is copied into app-private
-storage on first launch. `tools/` holds the offline database generator and its hand-written content;
-the upstream WordNet/CMUdict/Tatoeba corpora are downloaded by the script and are **not** checked
-in.
+storage on first launch. `tools/` holds the course content as text files and the scripts that put it into
+the dictionary. The upstream WordNet/CMUdict/Tatoeba corpora are **not** checked in.
 
 ## Architecture
 
@@ -95,7 +94,7 @@ Android app ──► local SQLite dictionary + progress database
 
 - Kotlin, Jetpack Compose.
 - No backend, no Firebase, no HTTP client.
-- Progress is local; uninstalling the app removes it.
+- Progress is local. See [Data ownership](#data-ownership) for backups.
 
 ## Requirements
 
@@ -136,15 +135,26 @@ If you keep the original `applicationId` and a build signed with a different key
 installed, Android refuses the update (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). Uninstall the old app
 or change the `applicationId`.
 
-## Rebuilding the dictionary
+## Adding or changing content
 
-Only needed if you change the bundled content:
+Questions, topics, idioms, phrasal verbs and extra words are plain text files in `tools/content/`.
+[HOW_TO_ADD_CONTENT.md](tools/content/HOW_TO_ADD_CONTENT.md) explains the format and what makes a good question, for
+people and for language models.
 
 ```bash
-python3 -I tools/build_english_db.py <data-dir> [app/src/main/assets/english.db]
+python3 tools/content.py count    # what is there, per topic and level
+python3 tools/content.py check    # find mistakes
+python3 tools/content.py apply    # put it into app/src/main/assets/english.db
 ```
 
-The script's docstring lists the corpora it expects in `<data-dir>` (WordNet, CMUdict, Tatoeba, WordNet 3.0 via NLTK).
+Only a new dictionary, word list or sentence pool needs the full build. Download the corpora listed at the top of the
+script into `<data-dir>` first (WordNet, CMUdict, Tatoeba, word frequencies, WordNet 3.0 via NLTK):
+
+```bash
+python3 tools/build_english_db.py <data-dir>
+```
+
+Both keep the numbers of everything that was there before, because progress is stored under them.
 
 ## Configuration
 
@@ -155,10 +165,12 @@ Change them if you distribute your build, so people do not confuse it with mine.
 
 ## Data ownership
 
-- **You own your data.** Progress lives only on your device.
-- Uninstalling the app deletes it. There is no cloud backup; the app has no export.
-- Nothing is sent anywhere. Speech uses the platform recogniser, which may process audio according
-  to your device's own settings — Fluency never uploads anything itself.
+- **You own your data.** Progress lives on your device, and uninstalling the app deletes it.
+- **Settings › Save a backup** writes every answer, your path, reviews and saved words to a file you choose.
+  **Load a backup** brings them back, also on another phone.
+- Android's own backup is on (`allowBackup`), so Android may keep a copy in your Google account if you use it.
+- Fluency never uploads anything itself. Speech uses the platform recogniser, which may process audio
+  according to your device's own settings. Recordings of yourself stay on the phone.
 
 ## Troubleshooting
 
