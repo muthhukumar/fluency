@@ -60,7 +60,7 @@ no cloud sync: the dictionary, lessons and progress all live on the phone.
   examples. Any word can be added to your reviews. Words you get wrong come back; words you know don't.
 - **Look up in Fluency** — in the text selection menu of other apps
 - **Progress** — level per skill and its change, level tests, streaks, XP, weekly and 16-week activity
-- Backup to a file and back, American, British or Indian accent, daily reminder, haptics
+- Automatic backups on the phone, backup to a file and back, American, British or Indian accent, daily reminder, haptics
 
 <table>
   <tr>
@@ -171,7 +171,10 @@ Change them if you distribute your build, so people do not confuse it with mine.
 
 ## Data ownership
 
-- **You own your data.** Progress lives on your device, and uninstalling the app deletes it.
+- **You own your data.** Progress lives on your device. Uninstalling the app deletes it, but not its backups.
+- **Automatic backups** (Android 10 and later, on by default): when you put the app away, everything you did goes to a new
+  file in `Download/Fluency`. The last 7 days you practised are kept, and a copy is made before a reset or before you load
+  a backup. **Settings** says when the last one was made and what is in it, or why it didn't work.
 - **Settings › Save a backup** writes every answer, your path, reviews and saved words to a file you choose.
   **Load a backup** brings them back, also on another phone.
 - Android's own backup is on (`allowBackup`), so Android may keep a copy in your Google account if you use it.

@@ -58,6 +58,11 @@ class LookupActivity : ComponentActivity() {
         val text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString().orEmpty().trim().trim { !it.isLetterOrDigit() }
         setContent { SefiraTheme(ModuleAccent.English.color) { Lookup(text, ::finish) } }
     }
+
+    override fun onStop() {
+        super.onStop()
+        EnglishRepository.get(this).backUpNow()
+    }
 }
 
 @Composable

@@ -24,8 +24,10 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -56,6 +58,8 @@ data class EnglishSettings(
     val haptics: Boolean = true,
     val reminder: Boolean = false,
     val reminderHour: Int = 19,
+    /** Keep a backup of the progress in the phone's Download folder without being asked. */
+    val autoBackup: Boolean = true,
 )
 
 /** Settings can be read without constructing the repository (receivers do this on a cold process). */
@@ -70,6 +74,7 @@ fun loadSettings(context: Context): EnglishSettings {
         haptics = prefs.getBoolean("haptics", true),
         reminder = prefs.getBoolean("reminder", false),
         reminderHour = prefs.getInt("hour", 19),
+        autoBackup = prefs.getBoolean("autoBackup", true),
     )
 }
 
@@ -117,12 +122,20 @@ class EnglishRepository internal constructor(
     private val context: Context,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO.limitedParallelism(1),
     private val clock: Clock = Clock.systemDefaultZone(),
+    backups: BackupFolder? = downloadFolder(context),
     private val openContent: () -> ContentDb = { ContentDb.get(context) },
 ) {
     // One writer thread keeps read-modify-write updates (cards, day totals) in order.
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
     private val prefs = context.getSharedPreferences("english_settings", Context.MODE_PRIVATE)
     private val progressDb = ProgressDb(context)
+    private val autoBackup = AutoBackup(context, backups, clock)
+    /** The automatic backups: what the last one did. */
+    val backupState: StateFlow<BackupState> = autoBackup.state
+    /** Where automatic backups go, or null when this Android is too old for them. */
+    val backupPlace: String? = autoBackup.place
+    /** Waits for the learner to pause. */
+    private var quiet: Job? = null
 
     private val _settings = MutableStateFlow(loadSettings(context))
     val settings: StateFlow<EnglishSettings> = _settings.asStateFlow()
@@ -147,6 +160,8 @@ class EnglishRepository internal constructor(
             if (loaded != null) refresh(loaded)
             _content.value = loaded
             _contentError.value = loaded == null
+            // What the phone cut short last time.
+            if (loaded != null) backUp()
         }
     }
 
@@ -204,12 +219,20 @@ class EnglishRepository internal constructor(
     /** Re-reads progress; call when the date may have changed (e.g. app resumed). */
     fun reload() = scope.launch { refresh() }
 
+    /** Shows what was just written, and has it backed up once things are quiet. */
+    private fun changed() {
+        refresh()
+        autoBackup.changed()
+        quiet?.cancel()
+        quiet = scope.launch { delay(QUIET_MS); backUp() }
+    }
+
     // ------------------------------------------------------------------ learning
 
     /** Puts a word the learner picked at the front of the next lesson. */
     fun learn(wordId: Int) = scope.launch {
         progressDb.putCards(listOf(Srs.introduce(wordId, today())))
-        refresh()
+        changed()
     }
 
     /** Applies an answer from the Augur door on the writer thread; completes once ProgressDb has it. */
@@ -219,13 +242,13 @@ class EnglishRepository internal constructor(
         if (action.newWords > 0 || action.reviews > 0) {
             progressDb.addToDay(today, newWords = action.newWords, reviews = action.reviews)
         }
-        refresh()
+        changed()
     }
 
     /** Takes a word out of review. */
     fun forget(id: Int) = scope.launch {
         progressDb.removeCard(id)
-        refresh()
+        changed()
     }
 
     /**
@@ -255,7 +278,7 @@ class EnglishRepository internal constructor(
             correct = if (correct && !retry) 1 else 0,
             answered = if (retry) 0 else 1,
         )
-        refresh()
+        changed()
     }
 
     private fun exercise(q: Step.Question) = if (q is Step.Choice) q.kind.name else q::class.java.simpleName.uppercase()
@@ -269,42 +292,65 @@ class EnglishRepository internal constructor(
     /** Records a level test that was answered to the end. */
     fun finishTest(level: Int, right: Int, total: Int) = scope.launch {
         progressDb.putTest(TestResult(level, right, total, clock.millis()))
-        refresh()
+        changed()
     }
 
     fun addXp(xp: Int) = scope.launch {
         progressDb.addToDay(today(), xp = xp)
-        refresh()
+        changed()
     }
 
     fun setSaved(wordId: Int, saved: Boolean) = scope.launch {
         progressDb.setSaved(wordId, saved)
-        refresh()
+        changed()
     }
 
     /** Puts every saved word that isn't in review yet into the next lessons. */
     fun learnSaved() = scope.launch {
         val have = progressDb.cards().map { it.id }.toSet()
         progressDb.putCards(progressDb.saved().map { it.wordId }.filter { it !in have }.map { Srs.introduce(it, today()) })
-        refresh()
+        changed()
     }
 
-    fun resetProgress() = scope.launch {
+    /** Clears the progress. Fails without changing anything when the copy that is kept of it can't be made. */
+    fun resetProgress(): Deferred<Unit> = scope.async {
+        copyBefore("reset")
         progressDb.reset()
-        refresh()
+        changed()
     }
 
     // ------------------------------------------------------------------ backup
 
-    /** Writes all progress to [to] and says what went in. */
-    suspend fun export(to: Uri): BackupSummary = withContext(dispatcher) {
-        val content = openContent()
+    private fun backup(): Pair<Backup, String> {
         val backup = Backup(
             progressDb.cards(), progressDb.days(), progressDb.skills(), progressDb.saved(),
             progressDb.reviews(), progressDb.ratings(), progressDb.tests(),
         )
+        return backup to backup.toJson(openContent()::cardText)
+    }
+
+    /** Backs up now if anything was learned since the last time; the learner has just put the app away, or asked. */
+    fun backUpNow() = scope.launch { backUp() }
+
+    private fun backUp() {
+        if (settings.value.autoBackup && backupState.value.pending) autoBackup.run(::backup)
+    }
+
+    private fun copyBefore(what: String) {
+        if (settings.value.autoBackup) autoBackup.copyBefore(what, ::backup)
+    }
+
+    /** Turning it on backs up what is there already. */
+    fun setAutoBackup(on: Boolean) {
+        updateSettings { it.copy(autoBackup = on) }
+        if (on) scope.launch { autoBackup.changed(); backUp() }
+    }
+
+    /** Writes all progress to [to] and says what went in. */
+    suspend fun export(to: Uri): BackupSummary = withContext(dispatcher) {
+        val (backup, json) = backup()
         val out = checkNotNull(context.contentResolver.openOutputStream(to, "wt")) { "The file couldn't be opened." }
-        out.bufferedWriter().use { it.write(backup.toJson(content::cardText)) }
+        out.bufferedWriter().use { it.write(json) }
         backup.summary
     }
 
@@ -314,10 +360,11 @@ class EnglishRepository internal constructor(
         Backup.fromJson(file.bufferedReader().use { it.readText() }, openContent()::findCard)
     }
 
-    /** Replaces all progress with [backup]. */
+    /** Replaces all progress with [backup]. Fails without changing anything when the copy that is kept can't be made. */
     internal suspend fun restore(backup: Backup): Unit = withContext(dispatcher) {
+        copyBefore("load")
         progressDb.replaceAll(backup)
-        refresh()
+        changed()
     }
 
     // ------------------------------------------------------------------ settings
@@ -334,12 +381,15 @@ class EnglishRepository internal constructor(
             .putBoolean("haptics", s.haptics)
             .putBoolean("reminder", s.reminder)
             .putInt("hour", s.reminderHour)
+            .putBoolean("autoBackup", s.autoBackup)
             .apply()
     }
 
     companion object {
         /** How far back "since" looks when it shows how a skill has moved. */
         private const val TREND_DAYS = 30
+        /** How long nothing may change before a backup is made while the app stays open. */
+        private const val QUIET_MS = 60_000L
 
         @Volatile private var instance: EnglishRepository? = null
         fun get(context: Context): EnglishRepository {

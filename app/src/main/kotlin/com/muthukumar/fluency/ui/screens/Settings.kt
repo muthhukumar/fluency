@@ -66,6 +66,7 @@ import com.muthukumar.fluency.design.Sefira
 import com.muthukumar.fluency.EnglishNav
 import com.muthukumar.fluency.data.Accent
 import com.muthukumar.fluency.data.Backup
+import com.muthukumar.fluency.data.BackupState
 import com.muthukumar.fluency.data.EnglishRepository
 import com.muthukumar.fluency.data.Goal
 import com.muthukumar.fluency.reminder.EnglishReminder
@@ -74,7 +75,12 @@ import com.muthukumar.fluency.ui.components.ChunkyButton
 import com.muthukumar.fluency.ui.components.appear
 import com.muthukumar.fluency.ui.components.pressable
 import kotlinx.coroutines.launch
+import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 @Composable
 fun SettingsScreen(nav: EnglishNav) {
@@ -85,6 +91,7 @@ fun SettingsScreen(nav: EnglishNav) {
     var restoring by remember { mutableStateOf<Backup?>(null) }
     /** What the last backup did, kept on screen until the next one. */
     var backupNote by remember { mutableStateOf<BackupNote?>(null) }
+    val backups by repo.backupState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val saveFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) scope.launch {
@@ -174,6 +181,11 @@ fun SettingsScreen(nav: EnglishNav) {
                 SwitchRow("Haptic feedback", "Little buzzes for right and wrong answers", s.haptics) { on -> repo.updateSettings { it.copy(haptics = on) } }
             }
             Section("Your progress") {
+                repo.backupPlace?.let { place ->
+                    SwitchRow("Back up automatically", "When you put the app away, to $place on this phone. The last 7 days you practised are kept, even if you uninstall Fluency.", s.autoBackup, repo::setAutoBackup)
+                    if (s.autoBackup) BackupLine(backups, place) { repo.backUpNow() }
+                    Spacer(Modifier.height(10.dp))
+                }
                 Text(
                     "A backup file holds every answer, your path, reviews and saved words. Keep one outside this phone.",
                     style = MaterialTheme.typography.bodySmall, color = Sefira.TextDim,
@@ -201,8 +213,24 @@ fun SettingsScreen(nav: EnglishNav) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
             title = { Text("Reset all progress?") },
-            text = { Text("Your path, levels, reviews, XP and streak will be cleared. Saved words and settings stay. Save a backup first if you may want them back.") },
-            confirmButton = { TextButton(onClick = { repo.resetProgress(); confirmReset = false }) { Text("Reset", color = Sefira.Red) } },
+            text = {
+                val copy = repo.backupPlace?.takeIf { s.autoBackup }
+                Text(
+                    "Your path, levels, reviews, XP and streak will be cleared. Saved words and settings stay. " +
+                        if (copy != null) "A copy goes to $copy first." else "Save a backup first if you may want them back.",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmReset = false
+                    scope.launch {
+                        backupNote = runCatching { repo.resetProgress().await() }.fold(
+                            { BackupNote("Your progress was reset.") },
+                            { BackupNote("Nothing was reset. ${it.message ?: "The progress couldn't be cleared."}", failed = true) },
+                        )
+                    }
+                }) { Text("Reset", color = Sefira.Red) }
+            },
             dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Cancel") } },
         )
     }
@@ -223,7 +251,7 @@ fun SettingsScreen(nav: EnglishNav) {
                     scope.launch {
                         backupNote = runCatching { repo.restore(backup) }.fold(
                             { BackupNote("Loaded: ${backup.summary}.") },
-                            { BackupNote("Nothing was changed. The backup couldn't be written.", failed = true) },
+                            { BackupNote("Nothing was changed. ${it.message ?: "The backup couldn't be written."}", failed = true) },
                         )
                     }
                 }) { Text("Replace my progress") }
@@ -231,6 +259,31 @@ fun SettingsScreen(nav: EnglishNav) {
             dismissButton = { TextButton(onClick = { restoring = null }) { Text("Cancel") } },
         )
     }
+}
+
+/** What the automatic backup did last, is doing, or couldn't do. */
+@Composable
+private fun BackupLine(b: BackupState, place: String, onRetry: () -> Unit) {
+    val text = when {
+        b.writing -> "Writing your progress to $place"
+        b.error != null -> "The last backup didn't work. ${b.error}" + if (b.savedAt > 0) " The one from ${whenSaid(b.savedAt)} is still there." else ""
+        b.savedAt == 0L -> "No backup yet. The first one is made after your first answer."
+        else -> "Backed up ${whenSaid(b.savedAt)}: ${b.saved}."
+    }
+    val color = when { b.writing -> Sefira.TextDim; b.error != null -> Sefira.Red; b.savedAt == 0L -> Sefira.TextDim; else -> Sefira.Green }
+    Text(text, style = MaterialTheme.typography.bodySmall, color = color, modifier = Modifier.padding(top = 4.dp))
+    if (b.error != null && !b.writing) TextButton(onClick = onRetry) { Text("Try again") }
+}
+
+/** "today at 18:52", "yesterday at 21:10" or "3 Dec at 07:30", in the phone's own way of writing times. */
+private fun whenSaid(at: Long, now: LocalDateTime = LocalDateTime.now()): String {
+    val then = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).toLocalDateTime()
+    val day = when (then.toLocalDate()) {
+        now.toLocalDate() -> "today"
+        now.toLocalDate().minusDays(1) -> "yesterday"
+        else -> then.format(DateTimeFormatter.ofPattern("d MMM"))
+    }
+    return "$day at ${then.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))}"
 }
 
 private class BackupNote(val text: String, val failed: Boolean = false)

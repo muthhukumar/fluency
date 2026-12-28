@@ -26,6 +26,9 @@ internal data class Backup(
 ) {
     val summary get() = BackupSummary(reviews.size, days.count { it.xp > 0 }, cards.count { ItemIds.isWord(it.id) }, saved.size, unknown)
 
+    /** Nothing was learned or saved yet. */
+    val isEmpty get() = reviews.isEmpty() && cards.isEmpty() && saved.isEmpty() && tests.isEmpty() && days.none { it.xp > 0 }
+
     fun toJson(textOf: (Int) -> String?): String = JSONObject()
         .put("app", APP)
         .put("version", VERSION)

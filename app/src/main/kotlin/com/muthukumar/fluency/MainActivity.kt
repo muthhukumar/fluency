@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import com.muthukumar.fluency.data.EnglishRepository
 import com.muthukumar.fluency.nav.DeepLink
 import com.muthukumar.fluency.nav.FluencyNav
 import com.muthukumar.fluency.reminder.EnglishReminder
@@ -27,6 +28,11 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleIntent(intent)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        EnglishRepository.get(this).backUpNow()
     }
 
     private fun handleIntent(intent: Intent?) {
