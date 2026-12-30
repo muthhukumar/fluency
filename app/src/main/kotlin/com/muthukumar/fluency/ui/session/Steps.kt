@@ -36,7 +36,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SlowMotionVideo
@@ -367,71 +366,6 @@ fun GapText(text: String, fill: String?, fillColor: Color) {
     Text(annotated, style = MaterialTheme.typography.titleLarge.copy(lineHeight = 32.sp))
 }
 
-// ====================================================================== listen & spell
-
-@Composable
-fun SpellStep(step: Step.Spell, locked: Boolean, onAnswer: (Boolean) -> Unit) {
-    val context = LocalContext.current
-    val voice = remember { Voice.get(context) }
-    var text by remember(step.key) { mutableStateOf("") }
-    var hint by remember(step.key) { mutableStateOf(false) }
-    val focus = remember { FocusRequester() }
-    val shake = remember(step.key) { ShakeState() }
-    val scope = rememberCoroutineScope()
-    // "bare" is a right answer to the sound of "bear".
-    fun right() = TextKit.sameSpelling(text, step.word.word) || step.alsoRight.any { TextKit.sameSpelling(text, it) }
-    val result = if (locked) right() else null
-    val keyboard = LocalSoftwareKeyboardController.current
-
-    LaunchedEffect(step.key) {
-        delay(400)
-        voice.speak(step.word.word)
-        runCatching { focus.requestFocus() }
-    }
-    fun check() {
-        if (text.isBlank() || locked) return
-        keyboard?.hide()
-        val ok = right()
-        if (!ok) scope.launch { shake.shake() }
-        onAnswer(ok)
-    }
-
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).then(StepPadding).imePadding().padding(bottom = 24.dp)) {
-        StepTitle("Type what you hear")
-        Row(Modifier.fillMaxWidth().appear(1), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            SpeakButton(step.word.word, size = 96.dp)
-            Spacer(Modifier.width(20.dp))
-            SpeakButton(step.word.word, size = 64.dp, slow = true, icon = Icons.Rounded.SlowMotionVideo, color = Sefira.Teal)
-        }
-        Spacer(Modifier.height(24.dp))
-        AnswerField(text, { if (!locked) text = it.take(30) }, "Type the word", result, ::check, Modifier.focusRequester(focus).shake(shake).appear(2))
-        if (result == false && text.isNotBlank()) {
-            Spacer(Modifier.height(10.dp))
-            SpellingDiff(text.trim(), step.word.word)
-        }
-        Spacer(Modifier.height(14.dp))
-        AnimatedVisibility(hint, enter = fadeIn() + scaleIn(initialScale = 0.9f)) {
-            Text(
-                "Hint: ${TextKit.shortDefinition(step.word.definition)} (${step.word.word.length} letters)",
-                style = MaterialTheme.typography.bodyMedium, color = Sefira.TextDim,
-            )
-        }
-        if (!hint && !locked) {
-            TextButton(onClick = { hint = true }) {
-                Icon(Icons.Rounded.Lightbulb, null, tint = Sefira.Amber, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text("Show a hint", color = Sefira.Amber)
-            }
-        }
-        Spacer(Modifier.height(16.dp))
-        if (!locked) {
-            ChunkyButton("Check", ::check, Modifier.fillMaxWidth(), enabled = text.isNotBlank())
-            DontKnow { keyboard?.hide(); onAnswer(false) }
-        }
-        if (locked) Spacer(Modifier.height(300.dp))
-    }
-}
-
 /** Where a typed answer goes; its border turns green or red once it is checked. */
 @Composable
 private fun AnswerField(
@@ -506,49 +440,6 @@ fun RecallStep(step: Step.Recall, locked: Boolean, onAnswer: (TextKit.Typed) -> 
             ChunkyButton("Check", ::checkText, Modifier.fillMaxWidth(), enabled = text.isNotBlank())
             DontKnow { check(TextKit.Typed.WRONG) }
         } else Spacer(Modifier.height(300.dp))
-    }
-}
-
-// ====================================================================== dictation
-
-@Composable
-fun DictateStep(step: Step.Dictate, locked: Boolean, onAnswer: (Boolean) -> Unit) {
-    val voice = Voice.get(LocalContext.current)
-    val sentence = step.sentence.text
-    var text by remember(step.key) { mutableStateOf("") }
-    val keyboard = LocalSoftwareKeyboardController.current
-    val matches = if (locked) TextKit.matchTyped(sentence, text) else null
-
-    LaunchedEffect(step.key) { delay(400); voice.speak(sentence) }
-    fun check() {
-        if (text.isBlank() || locked) return
-        keyboard?.hide()
-        onAnswer(TextKit.matchTyped(sentence, text).all { it })
-    }
-
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).then(StepPadding).imePadding().padding(bottom = 24.dp)) {
-        StepTitle("Type the sentence you hear")
-        Row(Modifier.fillMaxWidth().appear(1), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            SpeakButton(sentence, size = 88.dp)
-            Spacer(Modifier.width(20.dp))
-            SpeakButton(sentence, size = 60.dp, slow = true, icon = Icons.Rounded.SlowMotionVideo, color = Sefira.Teal)
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(
-            "${TextKit.tiles(sentence).size} words. Capitals and full stops don't matter.",
-            style = MaterialTheme.typography.bodySmall, color = Sefira.TextMuted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(Modifier.height(18.dp))
-        AnswerField(text, { if (!locked) text = it.take(200) }, "Type here", matches?.all { it }, ::check, Modifier.appear(2), lines = 3)
-        if (matches != null) {
-            Spacer(Modifier.height(14.dp))
-            Text(marked(sentence, matches), style = MaterialTheme.typography.titleLarge.copy(lineHeight = 32.sp))
-            Spacer(Modifier.height(300.dp))
-        } else {
-            Spacer(Modifier.height(16.dp))
-            ChunkyButton("Check", ::check, Modifier.fillMaxWidth(), enabled = text.isNotBlank())
-            DontKnow { keyboard?.hide(); onAnswer(false) }
-        }
     }
 }
 

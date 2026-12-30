@@ -52,8 +52,8 @@ no cloud sync: the dictionary, lessons and progress all live on the phone.
      on it. A gap counts as closed for good only after a right answer on a later day.
   3. **Test:** 85% on questions you have never seen opens the next level. You can open any level yourself.
 - **Rules** — all 88 rules to read, a page for each level, each with a mistake corrected. Opens from Practice.
-- **Practice** — word quiz, type the word, grammar, confusing words, idioms, phrasal verbs, listen & spell,
-  dictation, similar sounds, sentence builder, speaking, and recording yourself next to the phone's voice.
+- **Practice** — word quiz, type the word, grammar, confusing words, idioms, phrasal verbs,
+  similar sounds, sentence builder, speaking, and recording yourself next to the phone's voice.
   A question is not repeated while a new one is left, and rounds follow your level in that skill.
 - **Covered** — everything the app can ask, one square each: seen, right or wrong
 - **Words** — offline search over 120,000+ words that forgives misspellings, meanings, pronunciations and
@@ -70,9 +70,9 @@ no cloud sync: the dictionary, lessons and progress all live on the phone.
       <sub><b>Rules:</b> all 88 to read, each with a corrected mistake.</sub>
     </td>
     <td align="center" valign="top" width="25%">
-      <img src="design/screenshots/practice.webp" width="220" alt="Practice screen with the rules on top and tiles for word quiz, type the word, grammar, confusing words, listen and spell, dictation and more">
+      <img src="design/screenshots/practice.webp" width="220" alt="Practice screen with the rules on top and tiles for word quiz, type the word, grammar, confusing words and more">
       <br>
-      <sub><b>Practice:</b> twelve kinds of short rounds.</sub>
+      <sub><b>Practice:</b> ten kinds of short rounds.</sub>
     </td>
     <td align="center" valign="top" width="25%">
       <img src="design/screenshots/words.webp" width="220" alt="Words screen with offline search bar, filter chips, stage counts, and the words in review">
@@ -186,7 +186,7 @@ Change them if you distribute your build, so people do not confuse it with mine.
 | Symptom | Cause | Fix |
 |---|---|---|
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | Same app ID, different signing key | Uninstall the old app or change `applicationId` |
-| No sound for "Listen & spell" | Missing TTS voice | Install an English TTS voice in system settings |
+| No sound for "Similar sounds" | Missing TTS voice | Install an English TTS voice in system settings |
 | Speech recognition does nothing | No offline recogniser | Install one, or skip the speaking exercise |
 | Gradle sync fails | Wrong JDK selected | Android Studio → Settings → Build Tools → Gradle → Gradle JDK → 25 |
 | App opens but the dictionary is empty | Corrupt first-launch copy | Clear app data and relaunch |

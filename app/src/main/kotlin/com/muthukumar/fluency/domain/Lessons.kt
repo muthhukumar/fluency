@@ -17,7 +17,7 @@ import kotlin.random.Random
 enum class Skill(val label: String) {
     VOCABULARY("Vocabulary"),
     GRAMMAR("Grammar"),
-    LISTENING("Listening & spelling"),
+    LISTENING("Listening"),
     SENTENCES("Sentence building"),
     SPEAKING("Speaking"),
     PHRASES("Idioms & phrasal verbs"),
@@ -67,13 +67,6 @@ sealed interface Step {
         override val choices get() = options.size
     }
 
-    /** Hear a word, type it. Words that sound the same ([alsoRight]) count too. */
-    data class Spell(val word: Word, val alsoRight: Set<String>, override val key: String) : Question {
-        override val skill get() = Skill.LISTENING
-        override val itemId get() = word.id
-        override val level get() = word.level
-    }
-
     /** Read a meaning, type the word. [neighbours] are real words one letter away, which are not typos. */
     data class Recall(val word: Word, val gapped: String?, val neighbours: Set<String>, override val key: String) : Question {
         override val skill get() = Skill.VOCABULARY
@@ -89,11 +82,6 @@ sealed interface Step {
 
     data class Build(override val sentence: Sentence, val shuffled: List<String>, override val key: String) : OnSentence {
         override val skill get() = Skill.SENTENCES
-    }
-
-    /** Hear a sentence, type all of it. */
-    data class Dictate(override val sentence: Sentence, override val key: String) : OnSentence {
-        override val skill get() = Skill.LISTENING
     }
 
     data class Speak(override val sentence: Sentence, override val key: String) : OnSentence {
@@ -126,8 +114,6 @@ enum class LessonType(val title: String, val subtitle: String) {
     CONFUSABLES("Confusing words", "affect/effect, lend/borrow…"),
     IDIOMS("Idioms", "Sound natural, like a native"),
     PHRASAL("Phrasal verbs", "give up, figure out, put off…"),
-    SPELL("Listen & spell", "Hear a word, type it"),
-    DICTATION("Dictation", "Hear a sentence, type all of it"),
     SOUNDS("Similar sounds", "vine or wine? ship or sheep?"),
     BUILD("Sentence builder", "Put the words in order"),
     SPEAK("Speak", "Read aloud, get instant feedback"),
@@ -168,8 +154,6 @@ class LessonBuilder(private val db: ContentDb, private val progress: Progress, p
             LessonType.CONFUSABLES -> CONFUSING.flatMap { topicRound(it, 4) }
             LessonType.IDIOMS -> phraseRound(PhraseKind.IDIOM)
             LessonType.PHRASAL -> phraseRound(PhraseKind.PHRASAL)
-            LessonType.SPELL -> ramp(Skill.LISTENING, ROUND).mapNotNull { l -> newWord(l, 4..12)?.let(::spell) }
-            LessonType.DICTATION -> ramp(Skill.LISTENING, 6).mapNotNull { l -> newSentence(l)?.let(::dictate) }
             LessonType.SOUNDS -> List(ROUND) { newSound() }.filterNotNull()
             LessonType.BUILD -> ramp(Skill.SENTENCES, 8).mapNotNull { l -> newSentence(l)?.let(::build) }
             LessonType.SPEAK -> ramp(Skill.SPEAKING, 6).mapNotNull { l -> newSentence(l)?.let { Step.Speak(it, key("speak")) } }
@@ -189,9 +173,7 @@ class LessonBuilder(private val db: ContentDb, private val progress: Progress, p
             else -> phraseQuestion(step.itemId - ItemIds.PHRASE, gap = step.kind != ChoiceKind.PHRASE_GAP)
         }
         is Step.Recall -> step.copy(key = key("recall"))
-        is Step.Spell -> step.copy(key = key("spell"))
         is Step.Build -> newSentence(step.level)?.let(::build)
-        is Step.Dictate -> newSentence(step.level)?.let(::dictate)
         is Step.Speak -> step.copy(key = key("speak"))
         is Step.Shadow -> step.copy(key = key("shadow"))
         is Step.Sound -> newSound(step.pair.contrast)
@@ -221,7 +203,7 @@ class LessonBuilder(private val db: ContentDb, private val progress: Progress, p
         val main = (0 until rounds).flatMap { r -> focus.mapNotNull { newQuestion(it.topic.id, at = r / (rounds - 1.0) * 0.8) } }
         val fading = progress.path.fading(level, progress.today, FADING_IN_LESSON).filter { f -> focus.none { it.topic.id == f.topic.id } }
             .mapNotNull { newQuestion(it.topic.id, at = 0.6) }
-        val sentence = newSentence(level)?.let { if (random.nextBoolean()) build(it) else dictate(it) }
+        val sentence = newSentence(level)?.let(::build)
         val extras = review(REVIEWS_IN_LESSON) + newWords(level, NEW_WORDS).map(::wordQuestion) + fading + listOfNotNull(sentence)
         // Words to learn first: their cards come before anything asks about them.
         val (cards, asked) = extras.partition { it is Step.Intro }
@@ -342,9 +324,9 @@ class LessonBuilder(private val db: ContentDb, private val progress: Progress, p
         explain = q.note.ifBlank { null }, topic = topic, speak = right, key = key("topic"),
     )
 
-    /** Missed words come back in a harder form each time: pick it, then type it from its meaning or its sound. */
+    /** Missed words come back in a harder form each time: pick it, then type it from its meaning. */
     private fun reviewQuestion(w: Word, card: Card): Step.Question = when {
-        card.box >= 2 && w.word.length in 4..12 -> if (card.reps % 2 == 0) recall(w) else spell(w)
+        card.box >= 2 && w.word.length in 4..12 -> recall(w)
         else -> wordQuestion(w, not = if (card.reps % 2 == 0) ChoiceKind.WORD_TO_MEANING else ChoiceKind.MEANING_TO_WORD)
     }
 
@@ -387,16 +369,12 @@ class LessonBuilder(private val db: ContentDb, private val progress: Progress, p
 
     private fun recall(w: Word) = Step.Recall(w, gapFor(w)?.first, db.neighbours(w.word.lowercase()), key("recall"))
 
-    private fun spell(w: Word) = Step.Spell(w, db.soundAlikes(w).toSet(), key("spell"))
-
     private fun build(s: Sentence): Step.Build {
         val tiles = TextKit.tiles(s.text)
         var shuffled = tiles.shuffled(random)
         repeat(5) { if (shuffled == tiles) shuffled = tiles.shuffled(random) }
         return Step.Build(s, shuffled, key("build"))
     }
-
-    private fun dictate(s: Sentence) = Step.Dictate(s, key("dictate"))
 
     private val phrases by lazy { db.phrases().associateBy { it.id } }
 

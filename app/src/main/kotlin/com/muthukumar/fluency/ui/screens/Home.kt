@@ -182,7 +182,7 @@ fun HomeScreen(nav: EnglishNav, onTab: (Tab) -> Unit) {
             Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 10.dp).appear(5),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            listOf(LessonType.VOCAB, LessonType.DICTATION, LessonType.SPEAK, LessonType.IDIOMS, LessonType.BUILD).forEach { t ->
+            listOf(LessonType.VOCAB, LessonType.SPEAK, LessonType.IDIOMS, LessonType.BUILD).forEach { t ->
                 val look = practiceLook(t)
                 Column(
                     Modifier.width(132.dp).clip(RoundedCornerShape(22.dp)).background(look.color.copy(alpha = 0.14f))

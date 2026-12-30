@@ -244,7 +244,6 @@ fun SessionScreen(lesson: Lesson, again: (Step.Question) -> Step.Question?, onCl
                                     answer(s, correct)
                                     if (s.speak != null) scope.launch { delay(250); voice.say(s.speak) }
                                 }
-                                is Step.Spell -> SpellStep(s, locked) { answer(s, it) }
                                 is Step.Recall -> RecallStep(s, locked) { typed ->
                                     answer(s, typed != TextKit.Typed.WRONG, if (typed == TextKit.Typed.TYPO) "Small typo: it's spelled “${s.word.word}”." else null)
                                     scope.launch { delay(250); voice.say(s.word.word) }
@@ -253,7 +252,6 @@ fun SessionScreen(lesson: Lesson, again: (Step.Question) -> Step.Question?, onCl
                                     answer(s, correct)
                                     scope.launch { delay(200); voice.say(s.sentence.text) }
                                 }
-                                is Step.Dictate -> DictateStep(s, locked) { answer(s, it) }
                                 is Step.Speak -> SpeakStep(s, settings.accent, locked, onSkip = ::advance) { correct, heard ->
                                     answer(s, correct, heard?.let { "We heard: “$it”" })
                                 }
@@ -307,7 +305,6 @@ fun SessionScreen(lesson: Lesson, again: (Step.Question) -> Step.Question?, onCl
 private fun about(step: Step.Question): Any = (step as? Step.Choice)?.topic?.id ?: when (step) {
     is Step.Sound -> step.pair.contrast
     is Step.Build -> "build"
-    is Step.Dictate -> "dictate"
     else -> -step.itemId
 }
 
@@ -318,7 +315,6 @@ private fun name(step: Step.Question): String? = when (step) {
         step.word != null -> step.word.word
         else -> if (step.kind == ChoiceKind.PHRASE_GAP) step.answer else step.headline
     }
-    is Step.Spell -> step.word.word
     is Step.Recall -> step.word.word
     else -> null
 }
@@ -396,7 +392,6 @@ private fun RightDetail(step: Step.Question) {
             step.explain != null -> Line(step.explain)
             step.word != null -> Line("${step.word.word}: ${TextKit.shortDefinition(step.word.definition)}")
         }
-        is Step.Spell -> Line("${step.word.word}: ${TextKit.shortDefinition(step.word.definition)}")
         else -> Unit
     }
 }
@@ -416,11 +411,10 @@ private fun WrongDetail(step: Step.Question) {
             step.topic?.let { Rule(it) }
             step.word?.let { WordDetail(it) }
         }
-        is Step.Spell -> WordDetail(step.word)
         is Step.Recall -> WordDetail(step.word)
         is Step.Build -> Answer(step.sentence.text)
         is Step.Sound -> Answer("It was “${step.said}”")
-        is Step.Dictate, is Step.Speak, is Step.Shadow -> Unit
+        is Step.Speak, is Step.Shadow -> Unit
     }
 }
 

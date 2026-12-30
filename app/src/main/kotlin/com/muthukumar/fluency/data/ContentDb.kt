@@ -63,13 +63,6 @@ class ContentDb private constructor(private val db: SQLiteDatabase) {
         return word(ids[((epochDay * 7919L) % ids.size).toInt()])
     }
 
-    /** Other words that sound exactly like [word] ("bare" for "bear"), including other spellings ("colour"). */
-    fun soundAlikes(word: Word): List<String> {
-        val ipa = word.ipa ?: return emptyList()
-        return db.rawQuery("SELECT word FROM word WHERE ipa = ? AND ipa IS NOT NULL AND rank IS NOT NULL AND id != ?", arrayOf(ipa, word.id.toString()))
-            .use { it.all { getString(0) } }
-    }
-
     // ------------------------------------------------------------------ dictionary
 
     /**

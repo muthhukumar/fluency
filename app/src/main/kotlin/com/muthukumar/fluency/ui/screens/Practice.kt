@@ -24,11 +24,9 @@ import androidx.compose.material.icons.rounded.Abc
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.CompareArrows
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.FormatQuote
 import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Hearing
 import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Quiz
@@ -73,8 +71,6 @@ fun practiceLook(t: LessonType): PracticeLook = when (t) {
     LessonType.CONFUSABLES -> PracticeLook(Icons.AutoMirrored.Rounded.CompareArrows, Sefira.Rose)
     LessonType.IDIOMS -> PracticeLook(Icons.Rounded.FormatQuote, Sefira.Teal)
     LessonType.PHRASAL -> PracticeLook(Icons.Rounded.Shuffle, Sefira.Lime)
-    LessonType.SPELL -> PracticeLook(Icons.Rounded.Hearing, Sefira.Sky)
-    LessonType.DICTATION -> PracticeLook(Icons.AutoMirrored.Rounded.Notes, Sefira.Ocean)
     LessonType.SOUNDS -> PracticeLook(Icons.Rounded.GraphicEq, Sefira.Green)
     LessonType.BUILD -> PracticeLook(Icons.Rounded.Abc, Sefira.Gold)
     LessonType.SPEAK -> PracticeLook(Icons.Rounded.Mic, Sefira.Pink)
@@ -83,7 +79,7 @@ fun practiceLook(t: LessonType): PracticeLook = when (t) {
 
 private val MODES = listOf(
     LessonType.VOCAB, LessonType.RECALL, LessonType.GRAMMAR, LessonType.CONFUSABLES,
-    LessonType.SPELL, LessonType.DICTATION, LessonType.SOUNDS, LessonType.BUILD,
+    LessonType.SOUNDS, LessonType.BUILD,
     LessonType.SPEAK, LessonType.SHADOW, LessonType.IDIOMS, LessonType.PHRASAL,
 )
 

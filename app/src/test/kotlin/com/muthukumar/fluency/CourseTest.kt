@@ -109,7 +109,7 @@ class CourseTest {
         val repo = repository()
         val asked = HashSet<Int>()
         repeat(12) {
-            listOf(LessonType.VOCAB, LessonType.GRAMMAR, LessonType.BUILD, LessonType.DICTATION, LessonType.IDIOMS, LessonType.SOUNDS).forEach { type ->
+            listOf(LessonType.VOCAB, LessonType.GRAMMAR, LessonType.BUILD, LessonType.IDIOMS, LessonType.SOUNDS).forEach { type ->
                 build(repo.progress.value, LessonRequest(type))!!.first.steps.filterIsInstance<Step.Question>().forEach { q ->
                     assertTrue("$type asked ${q.itemId} again", asked.add(q.itemId))
                     repo.recordAnswer(q, correct = true, xp = 10, retry = false)
