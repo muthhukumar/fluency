@@ -52,8 +52,6 @@ def norm(text):
     return re.sub(r"[^a-z0-9_ ]", "", text.lower().replace("—", "nothing")).strip()
 
 
-# ---------------------------------------------------------------- reading the files
-
 def read_topics(err):
     topics = {}
     for where, line in lines("path/topics.txt"):
@@ -177,8 +175,6 @@ def read_all():
     return course, err
 
 
-# ---------------------------------------------------------------- writing the database
-
 def ids(old, key, items, counter, db):
     """Gives every item the ID it already has. New ones get IDs that were never used, even by something deleted."""
     row = db.execute("SELECT v FROM meta WHERE k = ?", (counter,)).fetchone()
@@ -255,8 +251,6 @@ def apply(db, course, look_up=lambda word: (None, None), old=None):
                    "VALUES (?,?,COALESCE((SELECT rank FROM word WHERE id = ?), 0),?,?,'',?,'','')",
                    (i, w["level"], i, w["pos"], w["def"], "\n".join(w["sentences"])))
 
-
-# ---------------------------------------------------------------- commands
 
 def count(course):
     by_topic = {}

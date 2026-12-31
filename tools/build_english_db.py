@@ -71,7 +71,6 @@ NOT_PAIRED = {"wrath", "mom", "mommy", "wai", "maw", "sec", "soccer"}
 MORE_PAIRS = [("v / w", "vest", "west"), ("v / w", "vow", "wow"), ("v / w", "viper", "wiper"), ("v / w", "vent", "went"),
               ("v / w", "vile", "while"), ("v / w", "veal", "wheel")]
 
-# ---------------------------------------------------------------- pronunciation
 ARPA = {
     "AA": "ɑ", "AE": "æ", "AH": "ʌ", "AO": "ɔ", "AW": "aʊ", "AY": "aɪ", "B": "b", "CH": "tʃ",
     "D": "d", "DH": "ð", "EH": "ɛ", "ER": "ɝ", "EY": "eɪ", "F": "f", "G": "ɡ", "HH": "h",
@@ -156,7 +155,6 @@ def sound_pairs(cmu, words):
     return out
 
 
-# ---------------------------------------------------------------- wordnet
 POS_NAME = {"n": "noun", "v": "verb", "a": "adjective", "s": "adjective", "r": "adverb"}
 
 
@@ -205,7 +203,6 @@ def load_wordnet():
     return entries, synsets, sense_owner, antonym_pairs
 
 
-# ---------------------------------------------------------------- sense frequency
 def load_wn30():
     import nltk
     nltk.data.path.insert(0, os.path.join(DATA, "nltk_data"))
@@ -221,7 +218,6 @@ def pos_weight(wn30, word):
     return w
 
 
-# ---------------------------------------------------------------- tatoeba
 SENT_OK = re.compile(r"^[A-Z][A-Za-z ,.'?!\-]+[.?!]$")
 TOKEN = re.compile(r"[A-Za-z']+")
 CAPITAL = re.compile(r"^(I|I'(m|ve|ll|d)|(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)days?|January|February|March|April|May|June|July|"
@@ -286,7 +282,6 @@ def old_ids():
     return words, sentences, pairs, meta
 
 
-# ---------------------------------------------------------------- build
 def main():
     course, err = content.read_all()
     if err:
@@ -410,7 +405,6 @@ def main():
         c.execute("INSERT INTO sound_pair VALUES (?,?,?,?,?,?)", (i, label, a, b, ipa(a), ipa(b)))
     print("sound pairs:", len(pairs))
 
-    # ------------------------------------------------ everything written by hand
     old = sqlite3.connect(OUT) if os.path.exists(OUT) else None
     content.apply(db, course, lambda w: (ipa(w), freq.get(w)), old)
     if old:

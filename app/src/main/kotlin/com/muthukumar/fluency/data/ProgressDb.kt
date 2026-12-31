@@ -50,8 +50,6 @@ internal class ProgressDb(context: Context) : SQLiteOpenHelper(context, "english
         }
     }
 
-    // ------------------------------------------------------------------ cards
-
     fun cards(): List<Card> = readableDatabase.rawQuery("SELECT $CARD FROM card", null).use { c -> c.all { toCard() } }
 
     fun card(id: Int): Card? =
@@ -64,8 +62,6 @@ internal class ProgressDb(context: Context) : SQLiteOpenHelper(context, "english
     fun removeCard(id: Int) {
         writableDatabase.delete("card", "word_id = ?", arrayOf(id.toString()))
     }
-
-    // ------------------------------------------------------------------ answers
 
     fun log(r: ReviewLog) = writableDatabase.put(r)
 
@@ -89,8 +85,6 @@ internal class ProgressDb(context: Context) : SQLiteOpenHelper(context, "english
         readableDatabase.rawQuery(
             "SELECT item_id, correct, at FROM review WHERE item_id >= ${ItemIds.QUESTION} AND item_id < ${ItemIds.SENTENCE} ORDER BY id", null,
         ).use { c -> c.all { QuestionAnswer(getInt(0) - ItemIds.QUESTION, getInt(1) == 1, getLong(2)) } }
-
-    // ------------------------------------------------------------------ days, skills, tests
 
     fun days(): List<DayStat> =
         readableDatabase.rawQuery("SELECT day, xp, new_words, reviews, correct, answered FROM day ORDER BY day", null).use { c ->
@@ -134,8 +128,6 @@ internal class ProgressDb(context: Context) : SQLiteOpenHelper(context, "english
 
     fun putTest(t: TestResult) = writableDatabase.put(t)
 
-    // ------------------------------------------------------------------ saved words
-
     fun saved(): List<SavedWord> = readableDatabase.rawQuery("SELECT word_id, added FROM saved ORDER BY added DESC", null).use { c ->
         c.all { SavedWord(getInt(0), getLong(1)) }
     }
@@ -144,8 +136,6 @@ internal class ProgressDb(context: Context) : SQLiteOpenHelper(context, "english
         if (saved) writableDatabase.put(SavedWord(wordId, System.currentTimeMillis()))
         else writableDatabase.delete("saved", "word_id = ?", arrayOf(wordId.toString()))
     }
-
-    // ------------------------------------------------------------------ everything at once
 
     fun reset() = transaction { db -> LEARNING.forEach { db.delete(it, null, null) } }
 

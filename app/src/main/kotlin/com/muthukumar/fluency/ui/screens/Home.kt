@@ -110,7 +110,6 @@ fun HomeScreen(nav: EnglishNav, onTab: (Tab) -> Unit) {
 
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Spacer(Modifier.height(4.dp))
-            // ---- daily goal
             SoftCard(Modifier.fillMaxWidth().appear(0), tint = MaterialTheme.colorScheme.primary, padding = 14.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     GoalRing(progress.todayXp.toFloat() / settings.dailyGoal, Modifier.size(64.dp), stroke = 7.dp) {
@@ -133,7 +132,6 @@ fun HomeScreen(nav: EnglishNav, onTab: (Tab) -> Unit) {
 
             WeekStrip(progress.days.filterValues { it.xp > 0 }.keys, progress.today, Modifier.appear(2))
 
-            // ---- reviews
             if (progress.reviewCount > 0) {
                 SoftCard(Modifier.fillMaxWidth().appear(2), tint = Sefira.Sky, onClick = { nav.startLesson(LessonRequest(LessonType.REVIEW)) }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -148,7 +146,6 @@ fun HomeScreen(nav: EnglishNav, onTab: (Tab) -> Unit) {
                 }
             }
 
-            // ---- word of the day
             wotd?.let { w ->
                 SoftCard(Modifier.fillMaxWidth().appear(3), tint = Sefira.Amber, onClick = { nav.openWord(w.id) }) {
                     Column {
@@ -175,7 +172,6 @@ fun HomeScreen(nav: EnglishNav, onTab: (Tab) -> Unit) {
                 }
             }
 
-            // ---- quick practice
             Text("QUICK PRACTICE", style = MaterialTheme.typography.labelMedium, color = Sefira.TextMuted, modifier = Modifier.padding(start = 4.dp, top = 6.dp).appear(4))
         }
         Row(
@@ -203,7 +199,6 @@ fun HomeScreen(nav: EnglishNav, onTab: (Tab) -> Unit) {
             }
         }
 
-        // ---- tip
         tip?.let { t ->
             SoftCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp).appear(6), tint = Sefira.Teal) {
                 Row {

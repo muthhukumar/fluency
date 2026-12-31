@@ -110,8 +110,6 @@ private fun StepTitle(text: String) {
     Text(text, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 20.dp, bottom = 16.dp).appear())
 }
 
-// ====================================================================== intro (flip card)
-
 @Composable
 fun IntroCard(word: Word, onLearn: () -> Unit, onKnown: () -> Unit) {
     val context = LocalContext.current
@@ -223,8 +221,6 @@ fun highlight(text: String, word: String) = buildAnnotatedString {
     }
     append(text.substring(last))
 }
-
-// ====================================================================== multiple choice
 
 @Composable
 fun ChoiceStep(step: Step.Choice, locked: Boolean, onAnswer: (Boolean) -> Unit) {
@@ -391,8 +387,6 @@ private fun AnswerField(
     )
 }
 
-// ====================================================================== type the word
-
 @Composable
 fun RecallStep(step: Step.Recall, locked: Boolean, onAnswer: (TextKit.Typed) -> Unit) {
     var text by remember(step.key) { mutableStateOf("") }
@@ -453,8 +447,6 @@ private fun marked(sentence: String, matches: List<Boolean>?, missed: Color = Se
     }
 }
 
-// ====================================================================== similar sounds
-
 @Composable
 fun SoundStep(step: Step.Sound, locked: Boolean, onAnswer: (Boolean) -> Unit) {
     val voice = Voice.get(LocalContext.current)
@@ -489,8 +481,6 @@ fun SoundStep(step: Step.Sound, locked: Boolean, onAnswer: (Boolean) -> Unit) {
         if (!locked) DontKnow { onAnswer(false) }
     }
 }
-
-// ====================================================================== record and compare
 
 @Composable
 fun ShadowStep(step: Step.Shadow, locked: Boolean, onSkip: () -> Unit, onAnswer: (Boolean) -> Unit) {
@@ -616,8 +606,6 @@ private fun SpellingDiff(typed: String, correct: String) {
     Text(annotated, style = MaterialTheme.typography.headlineSmall.copy(letterSpacing = 3.sp), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
 }
 
-// ====================================================================== sentence builder
-
 @Composable
 fun BuildStep(step: Step.Build, locked: Boolean, onAnswer: (Boolean) -> Unit) {
     // Tiles are tracked by index so repeated words ("the … the") stay distinct.
@@ -701,8 +689,6 @@ private fun Tile(text: String, color: Color, modifier: Modifier = Modifier, enab
         Text(text, style = MaterialTheme.typography.titleMedium, color = color)
     }
 }
-
-// ====================================================================== speaking
 
 @Composable
 fun SpeakStep(step: Step.Speak, accent: Accent, locked: Boolean, onSkip: () -> Unit, onAnswer: (Boolean, String?) -> Unit) {

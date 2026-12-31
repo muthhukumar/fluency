@@ -179,8 +179,6 @@ class LessonBuilder(private val db: ContentDb, private val progress: Progress, p
         is Step.Sound -> newSound(step.pair.contrast)
     }
 
-    // ------------------------------------------------------------------ the path
-
     /** One question for every topic of the level that was never asked, and a few of its words. */
     private fun check(level: Int): List<Step> {
         val path = progress.path.of(level) ?: return emptyList()
@@ -224,8 +222,6 @@ class LessonBuilder(private val db: ContentDb, private val progress: Progress, p
         return cards + asked
     }
 
-    // ------------------------------------------------------------------ practice rounds
-
     /** Levels for a round of [count], easiest first: a warm-up, the learner's own level, then a stretch above it. */
     private fun ramp(skill: Skill, count: Int): List<Int> {
         val own = progress.ratings[skill]?.now?.level?.number ?: progress.path.current?.level?.number ?: 1
@@ -253,8 +249,6 @@ class LessonBuilder(private val db: ContentDb, private val progress: Progress, p
             fresh(near(byLevel, level).shuffled(random))?.let { phraseQuestion(it - ItemIds.PHRASE, gap = i % 2 == 1) }
         }
     }
-
-    // ------------------------------------------------------------------ picking what was never asked
 
     /** The next of [ids] nobody has asked: failing that, one answered wrong, then the one answered right longest ago. */
     private fun fresh(ids: List<Int>): Int? {
@@ -310,8 +304,6 @@ class LessonBuilder(private val db: ContentDb, private val progress: Progress, p
         val level = progress.ratings[Skill.LISTENING]?.now?.level?.number ?: 2
         return Step.Sound(pairs.first { ItemIds.SOUND + it.id == id }, random.nextBoolean(), level, key("sound"))
     }
-
-    // ------------------------------------------------------------------ question makers
 
     private fun ask(q: PathQuestion, topic: Topic): Step.Choice = when (q.kind) {
         QuestionKind.GAP -> topicChoice(q, topic, ChoiceKind.TOPIC_GAP, "Complete the sentence", q.options.shuffled(random), TextKit.fill(q.prompt, q.answer))

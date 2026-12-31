@@ -343,8 +343,6 @@ private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChang
     }
 }
 
-// ====================================================================== onboarding
-
 @Composable
 fun OnboardingScreen(onDone: (goal: Int) -> Unit) {
     var page by remember { mutableIntStateOf(0) }

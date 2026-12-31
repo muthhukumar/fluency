@@ -83,7 +83,6 @@ fun ProgressScreen() {
             Stat("Words you know", p.knownCount, Icons.Rounded.School, Sefira.Green, Modifier.weight(1f).appear(3))
         }
 
-        // ---- how good, and how much better
         Card("Your level in each skill", Modifier.appear(4)) {
             if (p.ratings.isEmpty()) {
                 Text("Answer a few questions to see your level in each skill.", style = MaterialTheme.typography.bodyMedium, color = Sefira.TextMuted)
@@ -97,7 +96,6 @@ fun ProgressScreen() {
             }
         }
 
-        // ---- level tests
         val tests = p.path.levels.flatMap { it.tests }.sortedByDescending { it.at }
         if (tests.isNotEmpty()) {
             Card("Level tests", Modifier.appear(4)) {
@@ -114,7 +112,6 @@ fun ProgressScreen() {
             }
         }
 
-        // ---- last 7 days
         Card("This week", Modifier.appear(4)) {
             val days = (6 downTo 0).map { p.today - it }
             val max = maxOf(settings.dailyGoal, days.maxOf { p.days[it]?.xp ?: 0 }).toFloat()
@@ -143,7 +140,6 @@ fun ProgressScreen() {
             }
         }
 
-        // ---- activity calendar
         Card("Last 16 weeks", Modifier.appear(5)) {
             val weeks = 16
             val todayDate = LocalDate.ofEpochDay(p.today)
@@ -169,7 +165,6 @@ fun ProgressScreen() {
             }
         }
 
-        // ---- vocabulary stages
         Card("Words in review", Modifier.appear(6)) {
             val counts = p.stageCounts()
             val total = listOf(Stage.LEARNING, Stage.FAMILIAR, Stage.MASTERED).sumOf { counts[it] ?: 0 }.coerceAtLeast(1)

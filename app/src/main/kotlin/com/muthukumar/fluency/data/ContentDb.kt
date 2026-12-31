@@ -15,8 +15,6 @@ import java.io.File
  */
 class ContentDb private constructor(private val db: SQLiteDatabase) {
 
-    // ------------------------------------------------------------------ learning words
-
     fun word(id: Int): Word? = words(listOf(id)).firstOrNull()
 
     /** Any dictionary word can be learned; words outside the learning list use their first meaning. */
@@ -62,8 +60,6 @@ class ContentDb private constructor(private val db: SQLiteDatabase) {
         val ids = wordIds[level]?.takeIf { it.isNotEmpty() } ?: return null
         return word(ids[((epochDay * 7919L) % ids.size).toInt()])
     }
-
-    // ------------------------------------------------------------------ dictionary
 
     /**
      * Words that start with [query], after an exact match and the base form it may come from ("walked" → "walk").
@@ -141,8 +137,6 @@ class ContentDb private constructor(private val db: SQLiteDatabase) {
         return head.copy(senses = senses, sentences = sentences)
     }
 
-    // ------------------------------------------------------------------ lessons
-
     fun phrases(kind: PhraseKind? = null): List<Phrase> {
         val where = when (kind) {
             PhraseKind.IDIOM -> "WHERE kind = 'idiom'"
@@ -196,8 +190,6 @@ class ContentDb private constructor(private val db: SQLiteDatabase) {
         c.all { Tip(getString(0), getString(1)) }
     }
 
-    // ------------------------------------------------------------------ cards
-
     /** What a card is about, in words: the text that names it in a backup. */
     fun cardText(cardId: Int): String? = cardRow(cardId) { table, column, id ->
         db.rawQuery("SELECT $column FROM $table WHERE id = ?", arrayOf(id.toString())).firstString()
@@ -215,8 +207,6 @@ class ContentDb private constructor(private val db: SQLiteDatabase) {
         if (ItemIds.isWord(cardId)) read("word", "word", cardId) else read("idiom", "phrase", cardId - ItemIds.PHRASE)
 
     private fun Cursor.firstString(): String? = use { if (it.moveToFirst()) it.getString(0) else null }
-
-    // ------------------------------------------------------------------ helpers
 
     /** Reads (group, id) rows into the IDs of each group, in order. */
     private fun Cursor.idsByGroup(): Map<Int, List<Int>> = use { c ->

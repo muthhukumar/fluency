@@ -227,8 +227,6 @@ class EnglishRepository internal constructor(
         quiet = scope.launch { delay(QUIET_MS); backUp() }
     }
 
-    // ------------------------------------------------------------------ learning
-
     /** Puts a word the learner picked at the front of the next lesson. */
     fun learn(wordId: Int) = scope.launch {
         progressDb.putCards(listOf(Srs.introduce(wordId, today())))
@@ -322,8 +320,6 @@ class EnglishRepository internal constructor(
         changed()
     }
 
-    // ------------------------------------------------------------------ backup
-
     private fun backup(): Pair<Backup, String> {
         val backup = Backup(
             progressDb.cards(), progressDb.days(), progressDb.skills(), progressDb.saved(),
@@ -369,8 +365,6 @@ class EnglishRepository internal constructor(
         progressDb.replaceAll(backup)
         changed()
     }
-
-    // ------------------------------------------------------------------ settings
 
     fun updateSettings(transform: (EnglishSettings) -> EnglishSettings) {
         val s = transform(_settings.value)

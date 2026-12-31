@@ -16,7 +16,6 @@ object Sefira {
     val Outline = Color(0xFF2F3345)
     val OutlineStrong = Color(0xFF454A60)
 
-    // Text
     val Text = Color(0xFFECEDF4)
     val TextDim = Color(0xFFA2A6BB)
     val TextMuted = Color(0xFF6C7088)

@@ -322,8 +322,6 @@ private fun Phrasebook(kind: PhraseKind) {
     }
 }
 
-// ====================================================================== word detail
-
 @Composable
 fun WordDetailScreen(id: Int, nav: EnglishNav) {
     val context = LocalContext.current
