@@ -128,9 +128,13 @@ object TextKit {
         }
     }
 
-    /** Short, display-friendly definition: first clause, capitalised. */
+    /** Short, display-friendly definition: first real clause, capitalised. */
     fun shortDefinition(def: String, max: Int = 90): String {
-        var d = def.substringBefore(";").trim()
+        // WordNet sometimes puts a usage label first: "primarily temporal sense; indicating ...".
+        // That label is not a meaning, so skip it and use the definition after it.
+        val label = Regex("^primarily\\s+\\w+\\s+sense$", RegexOption.IGNORE_CASE)
+        val clauses = def.split(';').map { it.trim() }.filter { it.isNotEmpty() }
+        var d = clauses.firstOrNull { !label.matches(it) } ?: def.trim()
         if (d.length > max) d = d.take(max).substringBeforeLast(' ') + "…"
         return d.replaceFirstChar { it.uppercase() }
     }

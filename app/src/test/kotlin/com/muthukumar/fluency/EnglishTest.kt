@@ -139,6 +139,10 @@ class TextKitTest {
 
     @Test fun shortDefinition() {
         assertEquals("Move fast", TextKit.shortDefinition("move fast; run quickly"))
+        assertEquals(
+            "Indicating or being or seeming to be limited in duration",
+            TextKit.shortDefinition("primarily temporal sense; indicating or being or seeming to be limited in duration"),
+        )
     }
 
     @Test fun spelling() {

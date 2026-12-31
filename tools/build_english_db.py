@@ -193,9 +193,13 @@ def load_wordnet():
                         antonym_pairs.append((s.get("id"), r.get("target")))
             entries.append(e)
         elif el.tag == "Synset":
+            definition = (el.findtext("Definition") or "").strip()
+            # Drop WordNet's usage labels ("primarily temporal sense; ...") so the real meaning comes first.
+            if re.match(r"primarily\s+\w+\s+sense\s*;", definition, re.I):
+                definition = definition.split(";", 1)[1].strip()
             synsets[el.get("id")] = {
                 "pos": el.get("partOfSpeech"),
-                "def": (el.findtext("Definition") or "").strip(),
+                "def": definition,
                 "examples": [x.text.strip() for x in el.findall("Example") if x.text],
                 "members": el.get("members", "").split(),
                 "lexfile": el.get("lexfile"),
